@@ -86,8 +86,9 @@ export function applicationMonthNote(i: Inputs): string {
 export function installWindowNote(i: Inputs): string {
   const app = absMonth(i.heatPump.applicationMonth);
   if (app === null) return '';
-  const lastYear = Math.floor(app / 12) + 3;
-  return `Zulässig bis 12/${lastYear}: höchstens drei Jahre nach dem Antragsjahr ${Math.floor(app / 12)}.`;
+  const last = app + 36;
+  const mm = (m: number) => String((m % 12) + 1).padStart(2, '0');
+  return `Zulässig bis ${mm(last)}/${Math.floor(last / 12)}: höchstens 36 Monate nach dem Antragsmonat ${mm(app)}/${Math.floor(app / 12)}.`;
 }
 const hasPv = (i: Inputs) => i.heatPump.pvKwp > 0;
 const isGas = (i: Inputs) => i.oldHeating.fuel === 'gas';
@@ -212,7 +213,7 @@ export const SECTIONS: Section[] = [
         path: 'heatPump.installMonth',
         label: 'Geplante Inbetriebnahme',
         type: 'month',
-        help: 'Bis dahin läuft die Altanlage zu steigenden Preisen weiter. Mit einem festen Antragsmonat höchstens drei Jahre nach dem Antragsjahr.',
+        help: 'Bis dahin läuft die Altanlage zu steigenden Preisen weiter. Mit einem festen Antragsmonat höchstens 36 Monate nach dem Antragsmonat.',
         note: installWindowNote,
       },
       { path: 'heatPump.investment', label: 'Investition gesamt (brutto)', type: 'number', unit: '€', step: 500, min: 0, help: 'Gerät, Installation, Umfeldmaßnahmen (z. B. Heizkörper, Elektrik).' },

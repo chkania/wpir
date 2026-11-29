@@ -17,6 +17,12 @@ import type { Inputs } from './types';
 export const FUNDING_SOURCE_DATE = '2026-11-18';
 /** Automatic application month (F1.5): this many months before the commissioning month, if no month is entered. */
 export const AUTO_APPLICATION_LEAD_MONTHS = 4;
+/**
+ * Approval period (Bewilligungszeitraum) in months for a fixed application month (F1.7, A10): KfW 458 (Merkblatt 458,
+ * Stand 09/2026, S. 7) requires completion within 36 months after the commitment (Zusage). The calculator counts from the
+ * application month, which is stricter because the commitment never precedes the application.
+ */
+export const APPROVAL_MONTHS = 36;
 
 /** Jan … Dec – share of the annual heat demand (Wärmebedarf) (space heating (Raumwärme) + 15 % hot water (Warmwasser)), sum = 1. */
 export const HEAT_PROFILE: readonly number[] = [

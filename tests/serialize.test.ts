@@ -154,13 +154,13 @@ describe('F1.5/F9.5 Antragsmonat: Migration und Prüfung (AK7, AK8, AK9)', () =>
     expect(runAll(inp).kfw!.kfw!.appMonth).toBe(parseMonth('2027-03'));
   });
 
-  it('AK7 leadMonths außerhalb der Grenzen wird geklemmt, wie bisher (0 … 120)', () => {
+  it('A3 AK7 leadMonths außerhalb der Grenzen wird geklemmt, wie bisher (0 … 120), Inbetriebnahme auf 05/2020 begrenzt', () => {
     const d = defaults();
     const issues: InputIssue[] = [];
     const inp = mergeInputs(d, { heatPump: { installMonth: '2027-05', leadMonths: 500 } }, issues);
     expect(inp.heatPump.applicationMonth).toBe('2017-05');
-    // F1.7: the commissioning month lies beyond the window of 05/2017 (up to 12/2020) and is limited to it, with notice
-    expect(inp.heatPump.installMonth).toBe('2020-12');
+    // F1.7 (A3): the commissioning month lies beyond the window of 05/2017 (up to 05/2020, 36 months) and is limited to it, with notice
+    expect(inp.heatPump.installMonth).toBe('2020-05');
     expect(issues).toHaveLength(2);
   });
 

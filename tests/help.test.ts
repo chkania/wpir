@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { headingText, renderHelp, slugify } from '../src/help';
 import { SECTIONS } from '../src/ui/fields';
@@ -151,9 +152,30 @@ describe('F1.5 Handbuch Antragsmonat (AK12)', () => {
   });
 });
 
+/** All files below a directory, as paths relative to the repository root. */
+function filesBelow(dir: string): string[] {
+  return readdirSync(new URL(`../${dir}`, import.meta.url)).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(new URL(`../${path}`, import.meta.url)).isDirectory() ? filesBelow(path) : [path];
+  });
+}
+
+describe('F1.7 Inbetriebnahme-Grenze ohne alte Frist (A7)', () => {
+  it('A7 grep-Ersatz: weder INSTALL_WINDOW_YEARS noch die alte Frist stehen in src, tests, scripts, Handbuch oder Annahmen-Dokumenten', () => {
+    // Guard file: this test file contains the patterns itself and is never read by the scan
+    const files = [...filesBelow('src'), ...filesBelow('tests'), ...filesBelow('scripts'), 'docs/BENUTZERHANDBUCH.md', 'docs/ANNAHMEN-PRUEFEN.md', 'docs/anforderungen/F1-zeitmodell.md', 'docs/anforderungen/annahmen.md']
+      .filter((f) => !f.endsWith('tests/help.test.ts') && !f.endsWith('.png'));
+    const forbidden = [/INSTALL_WINDOW_YEARS/, /drei Jahre nach dem Antragsjahr/, /Dreijahres/];
+    const hits = files.filter((f) => forbidden.some((re) => re.test(read(f))));
+    expect(hits).toEqual([]);
+  });
+});
+
 describe('F1.7/F1.8 Zeitraum in Handbuch und F34 (AK10)', () => {
-  it('AK10 Handbuch nennt drei Jahre nach dem Antragsjahr und 40 Jahre zurück bis zum laufenden Jahr', () => {
-    expect(handbook).toContain('drei Jahre nach dem Antragsjahr');
+  it('A13 AK10 Handbuch nennt 36 Monate nach dem Antragsmonat (bis 03/2030), nicht mehr die alte Frist, und 40 Jahre zurück', () => {
+    expect(handbook).toContain('36 Monate nach dem Antragsmonat');
+    expect(handbook).toContain('bis 03/2030');
+    expect(handbook).not.toContain('drei Jahre nach dem Antragsjahr');
     expect(handbook).toContain('40 Jahre zurück');
     expect(handbook).not.toContain('1900 bis 2150');
   });

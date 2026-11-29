@@ -246,7 +246,7 @@ Achtung: Die Adressen können persönliche Angaben enthalten (z. B. einen Login-
 
 | Feld | Bedeutung |
 |---|---|
-| **Geplante Inbetriebnahme** | Bis dahin läuft die Altanlage zu steigenden Preisen weiter. Mit einem festen Antragsmonat liegt die Inbetriebnahme höchstens drei Jahre nach dem Antragsjahr, also bis 12 des dritten Jahres nach dem Antragsjahr (z. B. Antrag 03/2027: bis 12/2030). Liegt der Monat außerhalb, erscheint ein Fehlertext. Der Zeitpunktvergleich zeigt nur Zeitpunkte in diesem Zeitraum. |
+| **Geplante Inbetriebnahme** | Bis dahin läuft die Altanlage zu steigenden Preisen weiter. Mit einem festen Antragsmonat liegt die Inbetriebnahme höchstens 36 Monate nach dem Antragsmonat (z. B. Antrag 03/2027: bis 03/2030). Die KfW verlangt den Abschluss innerhalb von 36 Monaten ab Zusage; weil die Zusage erst nach dem Antrag kommt, rechnet der Rechner vorsichtig ab dem Antragsmonat. Liegt der Monat außerhalb, erscheint ein Fehlertext; gespeicherte Eingaben, Links und Dateien werden auf den letzten zulässigen Monat begrenzt und gemeldet. Der Zeitpunktvergleich zeigt nur Zeitpunkte in diesem Zeitraum. |
 | **Investition gesamt (brutto)** | Angebotspreis inkl. Installation und Umfeldmaßnahmen (Heizkörper, Elektrik, Rückbau Altanlage). |
 | **davon förderfähig** | Anteil, den die KfW anerkennt. Rückbau und Entsorgung der Altanlage inkl. Öl-/Gastank sind förderfähig. |
 | **Nicht förderfähige Nebenkosten** | Z. B. die Stilllegung des Gasanschlusses durch den Netzbetreiber. |

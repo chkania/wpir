@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { callTool, missingTools, REQUIRED_TOOLS, rpc, serverUrl, unknownKeys } from '../scripts/mcp-lib.ts';
+import { callTool, missingTools, referenceCheckProblem, REQUIRED_TOOLS, rpc, serverUrl, unknownKeys } from '../scripts/mcp-lib.ts';
 
 describe('F22.5 Anbindung an den MCP-Server wpir-mcp', () => {
   it('liest die URL aus .mcp.json, nur https und Typ http', () => {
@@ -21,6 +21,16 @@ describe('F22.5 Anbindung an den MCP-Server wpir-mcp', () => {
     expect(missingTools({ tools: REQUIRED_TOOLS.map((name) => ({ name })) })).toEqual([]);
     expect(missingTools({ tools: [{ name: 'list_keys' }] })).toEqual(['list_topics', 'get_facts', 'list_sources', 'check_value']);
     expect(missingTools(null)).toEqual([...REQUIRED_TOOLS]);
+  });
+
+  it('A10 Referenzwert-Prüfung: Status "gleich" ist fehlerfrei, jeder andere Status nennt Schlüssel, Konstante und Status', () => {
+    expect(referenceCheckProblem('funding.approvalMonths', 'APPROVAL_MONTHS', 36, 'gleich')).toBeNull();
+    expect(referenceCheckProblem('funding.approvalMonths', 'APPROVAL_MONTHS', 36, 'abweichend')).toBe(
+      'check_value für funding.approvalMonths (Konstante APPROVAL_MONTHS = 36) lieferte "abweichend" statt "gleich"',
+    );
+    for (const status of ['unbekannt', 'sekundaerquelle', '']) {
+      expect(referenceCheckProblem('funding.approvalMonths', 'APPROVAL_MONTHS', 36, status)).toContain(`lieferte "${status}" statt "gleich"`);
+    }
   });
 
   it('erkennt Feldpfade des Servers, die der Rechner nicht kennt', () => {

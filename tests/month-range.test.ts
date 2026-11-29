@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { decodeHash, encodeHash, importJson, mergeInputs } from '../src/core/serialize';
 import { heatingBounds, installBounds, monthBounds, validMonth } from '../src/core/validate';
+import { APPROVAL_MONTHS } from '../src/core/defaults';
 import { parseMonth } from '../src/core/dates';
 import { defaults as helperDefaults, TODAY } from './helpers';
 
@@ -14,12 +15,12 @@ const link = (data: unknown) => '#s=' + Buffer.from(JSON.stringify(data)).toStri
 const year2030 = new Date(2030, 5, 15);
 
 describe('F1.7 Zeitraum der geplanten Inbetriebnahme (AK3, AK4)', () => {
-  it('AK3 fester Antragsmonat 2027-03: Inbetriebnahme 2030-12 gültig, 2031-01 wird auf 2030-12 begrenzt', () => {
-    const ok = issuesOf((i) => mergeInputs(helperDefaults(), { heatPump: { applicationMonth: '2027-03', installMonth: '2030-12' } }, i, TODAY));
-    expect(ok.value.heatPump.installMonth).toBe('2030-12');
+  it('A1 A2 AK3 fester Antragsmonat 2027-03: Inbetriebnahme 2030-03 gültig, 2030-04 wird auf 2030-03 begrenzt', () => {
+    const ok = issuesOf((i) => mergeInputs(helperDefaults(), { heatPump: { applicationMonth: '2027-03', installMonth: '2030-03' } }, i, TODAY));
+    expect(ok.value.heatPump.installMonth).toBe('2030-03');
     expect(ok.issues.filter((x) => x.path === 'heatPump.installMonth')).toEqual([]);
-    const late = issuesOf((i) => mergeInputs(helperDefaults(), { heatPump: { applicationMonth: '2027-03', installMonth: '2031-01' } }, i, TODAY));
-    expect(late.value.heatPump.installMonth).toBe('2030-12');
+    const late = issuesOf((i) => mergeInputs(helperDefaults(), { heatPump: { applicationMonth: '2027-03', installMonth: '2030-04' } }, i, TODAY));
+    expect(late.value.heatPump.installMonth).toBe('2030-03');
     expect(late.issues).toEqual([expect.objectContaining({ path: 'heatPump.installMonth' })]);
   });
 
@@ -32,18 +33,43 @@ describe('F1.7 Zeitraum der geplanten Inbetriebnahme (AK3, AK4)', () => {
     expect(at('2027-01')).toBe('2026-11');
   });
 
-  it('AK3 Form-Grenzen gelten für validMonth: 2030-12 gültig, 2031-01 nicht (fester Antrag 2027-03)', () => {
+  it('A1 AK3 Form-Grenzen: 2030-03 gültig, 2030-04 nicht (fester Antrag 2027-03), 2027-02 nicht', () => {
     const [, hi] = installBounds(parseMonth('2027-03'));
-    expect(hi).toBe(parseMonth('2030-12'));
-    expect(parseMonth('2030-12') <= hi).toBe(true);
-    expect(parseMonth('2031-01') <= hi).toBe(false);
+    expect(hi).toBe(parseMonth('2030-03'));
+    expect(parseMonth('2030-03') <= hi).toBe(true);
+    expect(parseMonth('2030-04') <= hi).toBe(false);
+    expect(parseMonth('2027-02') >= installBounds(parseMonth('2027-03'))[0]).toBe(false);
   });
 
-  it('AK4 Link: Inbetriebnahme 2031-01 wird auf 12/2030 begrenzt, Meldung nennt den neuen Monat', () => {
+  it('A2 installBounds: Obergrenze ist Antragsmonat + APPROVAL_MONTHS (01/2027 → 01/2030, 11/2026 → 11/2029, 12/2026 → 12/2029, 03/2027 → 03/2030, 06/2022 → 06/2025)', () => {
+    expect(APPROVAL_MONTHS).toBe(36);
+    const upper = (app: string) => installBounds(parseMonth(app))[1];
+    expect(upper('2027-01')).toBe(parseMonth('2030-01'));
+    expect(upper('2026-11')).toBe(parseMonth('2029-11'));
+    expect(upper('2026-12')).toBe(parseMonth('2029-12'));
+    expect(upper('2027-03')).toBe(parseMonth('2030-03'));
+    expect(upper('2022-06')).toBe(parseMonth('2025-06'));
+    expect(installBounds(parseMonth('2027-03'))[0]).toBe(parseMonth('2027-03'));
+  });
+
+  it('A11 Standardwerte unverändert: kein fester Antragsmonat in createDefaults, APPROVAL_MONTHS nicht als Eingabe', () => {
+    const d = helperDefaults();
+    expect(d.heatPump.applicationMonth).toBe('');
+    expect(Object.keys(d.heatPump)).not.toContain('approvalMonths');
+  });
+
+  it('A3 AK4 Link: Antrag 2027-03 mit Inbetriebnahme 2031-06 ergibt 2030-03, Meldung nennt 03/2030', () => {
     const issues: { path: string; reason: string }[] = [];
-    const inp = decodeHash(helperDefaults(), link({ heatPump: { applicationMonth: '2027-03', installMonth: '2031-01' } }), issues, TODAY)!;
-    expect(inp.heatPump.installMonth).toBe('2030-12');
-    expect(issues.find((x) => x.path === 'heatPump.installMonth')!.reason).toContain('12/2030');
+    const inp = decodeHash(helperDefaults(), link({ heatPump: { applicationMonth: '2027-03', installMonth: '2031-06' } }), issues, TODAY)!;
+    expect(inp.heatPump.installMonth).toBe('2030-03');
+    expect(issues.find((x) => x.path === 'heatPump.installMonth')!.reason).toContain('03/2030');
+  });
+
+  it('A3 AK4 Link: Antrag 2027-01 mit Inbetriebnahme 2030-12 (bisher gültig) ergibt 2030-01 mit Meldung', () => {
+    const issues: { path: string; reason: string }[] = [];
+    const inp = decodeHash(helperDefaults(), link({ heatPump: { applicationMonth: '2027-01', installMonth: '2030-12' } }), issues, TODAY)!;
+    expect(inp.heatPump.installMonth).toBe('2030-01');
+    expect(issues.find((x) => x.path === 'heatPump.installMonth')!.reason).toContain('01/2030');
   });
 
   it('AK4 Datei: Heizung 1950-01 wird auf 01/1986 begrenzt, Meldung nennt den neuen Monat', () => {
@@ -53,14 +79,14 @@ describe('F1.7 Zeitraum der geplanten Inbetriebnahme (AK3, AK4)', () => {
     expect(issues.find((x) => x.path === 'oldHeating.installedMonth')!.reason).toContain('01/1986');
   });
 
-  it('AK4 Speicher: Inbetriebnahme 2031-06 mit festem Antrag 2027-03 wird begrenzt und gemeldet', () => {
+  it('A3 AK4 Speicher: Inbetriebnahme 2031-06 mit festem Antrag 2027-03 wird auf 2030-03 begrenzt und gemeldet', () => {
     const issues: { path: string; reason: string }[] = [];
     const inp = mergeInputs(helperDefaults(), { heatPump: { applicationMonth: '2027-03', installMonth: '2031-06' } }, issues, TODAY);
-    expect(inp.heatPump.installMonth).toBe('2030-12');
+    expect(inp.heatPump.installMonth).toBe('2030-03');
     expect(issues.some((x) => x.path === 'heatPump.installMonth')).toBe(true);
   });
 
-  it('AK4 Link-Roundtrip mit begrenzter Inbetriebnahme ergibt dieselbe Eingabe', () => {
+  it('A3 AK4 Link-Roundtrip mit begrenzter Inbetriebnahme ergibt dieselbe Eingabe', () => {
     const inp = mergeInputs(helperDefaults(), { heatPump: { applicationMonth: '2027-03', installMonth: '2031-06' } }, [], TODAY);
     expect(decodeHash(helperDefaults(), encodeHash(helperDefaults(), inp), [], TODAY)).toEqual(inp);
   });
@@ -112,7 +138,7 @@ describe('AK8 Standardwerte, Beispiele und Antragsmonat-Bereich bleiben', () => 
     expect(validMonth('heatPump.applicationMonth', '2151-01', TODAY)).toBe(false);
   });
 
-  it('AK8 Beispiele 01–05 laden ohne Zeitraum-Meldung und mit unveränderten Einbaumonaten', () => {
+  it('A4 AK8 Beispiele 01–05 laden ohne Zeitraum-Meldung und mit unveränderten Einbaumonaten', () => {
     const dir = new URL('../beispiele/', import.meta.url);
     for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
       const issues: { path: string; reason: string }[] = [];
