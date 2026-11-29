@@ -8,6 +8,11 @@ Alle wesentlichen Änderungen am Wärmepumpen-Investitionsrechner. Das Format or
 - **Minor** (1.x.0): neue Funktionen oder Eingaben sowie bewusst geänderte Rechenmodelle oder Standardwerte (Ergebnisse können sich ändern).
 - **Patch** (1.0.x): Fehlerkorrekturen, Texte, Darstellung – ohne neue Funktionen.
 
+## 1.34.0 – 2026-11-29
+
+### Neu
+- Inbetriebnahme höchstens 36 Monate nach dem Antragsmonat (KfW 458) (#82)
+
 ## 1.33.0 – 2026-11-28
 
 ### Neu
