@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SOURCES, OFFICIAL_REFS, SOURCE_KIND_LABEL } from '../src/core/sources';
+import { DEFAULT_SOURCES, OFFICIAL_REFS, REFERENCE_ONLY_SOURCES, SOURCE_KIND_LABEL } from '../src/core/sources';
 import { SECTIONS } from '../src/ui/fields';
 
 // Free-text fields (scenario name, notes) have no default value with an origin
@@ -10,8 +10,32 @@ describe('F11 Herkunft der Standardwerte', () => {
     expect(paths.filter((p) => !DEFAULT_SOURCES[p])).toEqual([]);
   });
 
-  it('keine verwaisten Einträge', () => {
-    expect(Object.keys(DEFAULT_SOURCES).filter((p) => !paths.includes(p))).toEqual([]);
+  it('keine verwaisten Einträge: ohne Formularfeld nur die Referenzschlüssel (F11.3, A8)', () => {
+    expect(Object.keys(DEFAULT_SOURCES).filter((p) => !paths.includes(p))).toEqual([...REFERENCE_ONLY_SOURCES]);
+  });
+
+  it('A8 jeder Referenzschlüssel hat einen DEFAULT_SOURCES-Eintrag mit https-URL und asOf und ist kein Formularfeld', () => {
+    expect(REFERENCE_ONLY_SOURCES).toEqual(['funding.approvalMonths']);
+    for (const key of REFERENCE_ONLY_SOURCES) {
+      const s = DEFAULT_SOURCES[key];
+      expect(s, key).toBeDefined();
+      expect(s.url, key).toMatch(/^https:\/\//);
+      expect(s.asOf, key).toBeTruthy();
+      expect(paths, key).not.toContain(key);
+    }
+  });
+
+  it('A9 Quellentexte: Bewilligungsfrist, Zinsbindung und Auszahlung sind korrekt beschrieben', () => {
+    expect(DEFAULT_SOURCES['funding.approvalMonths'].text).toContain('36 Monaten');
+    expect(DEFAULT_SOURCES['funding.approvalMonths'].text).toContain('Stand 09/2026');
+    expect(DEFAULT_SOURCES['funding.approvalMonths'].text).toContain('S. 7');
+    expect(DEFAULT_SOURCES['financing.kfwFixYears'].text).toContain('bis 10 Jahre');
+    expect(DEFAULT_SOURCES['financing.kfwFixYears'].text).toContain('11 bis 35 Jahren');
+    expect(DEFAULT_SOURCES['financing.subsidyDelayMonths'].text).toContain('nicht belegt');
+    const refs = OFFICIAL_REFS['financing.subsidyDelayMonths'];
+    expect(refs).toHaveLength(1);
+    expect(refs[0].label).toContain('S. 9');
+    expect(refs[0].label).not.toContain('S. 7');
   });
 
   it('offizielle Quellen haben Link und Stand; Texte sind nicht leer', () => {

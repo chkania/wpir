@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { INTRO_KEY, mountApp } from '../src/ui/app';
+import { SECTIONS } from '../src/ui/fields';
+import { APPROVAL_MONTHS } from '../src/core/defaults';
 import { TODAY } from './helpers';
 
 /**
@@ -42,40 +44,64 @@ describe('F1.7/F1.8 Zeitraum im Formular (AK1, AK2, AK3, AK9)', () => {
     return err.hidden ? '' : err.textContent;
   };
 
-  it('AK1 Inbetriebnahme nach 12/2030 bei festem Antrag 03/2027: Fehlertext als Text, Feld rot, alter Wert bleibt', () => {
+  it('A1 AK1 Inbetriebnahme nach 03/2030 bei festem Antrag 03/2027: Fehlertext als Text, Feld rot, alter Wert bleibt', () => {
     const { root, app } = mount();
     setValue(root, 'heatPump.applicationMonth', '2027-03');
-    setValue(root, 'heatPump.installMonth', '2031-01');
-    expect(errOf(root, 'heatPump.installMonth')).toContain('Bitte einen Monat zwischen 03/2027 und 12/2030 angeben');
+    setValue(root, 'heatPump.installMonth', '2030-04');
+    expect(errOf(root, 'heatPump.installMonth')).toContain('Bitte einen Monat zwischen 03/2027 und 03/2030 angeben');
     expect(root.querySelector('[data-path="heatPump.installMonth"]')!.classList.contains('invalid')).toBe(true);
     expect(app.getInputs().heatPump.installMonth).toBe('2027-05');
   });
 
-  it('AK1 Inbetriebnahme vor dem festen Antrag wird ebenfalls abgewiesen', () => {
+  it('A1 AK1 Inbetriebnahme vor dem festen Antrag wird ebenfalls abgewiesen', () => {
     const { root, app } = mount();
     setValue(root, 'heatPump.applicationMonth', '2027-03');
     setValue(root, 'heatPump.installMonth', '2027-02');
-    expect(errOf(root, 'heatPump.installMonth')).toContain('zwischen 03/2027 und 12/2030');
+    expect(errOf(root, 'heatPump.installMonth')).toContain('zwischen 03/2027 und 03/2030');
     expect(app.getInputs().heatPump.installMonth).toBe('2027-05');
   });
 
-  it('AK2 Antragsmonat, der die Inbetriebnahme außerhalb des Zeitraums bringt: Fehler am Antragsfeld, Wert nicht übernommen', () => {
+  it('A1 AK2 Antragsmonat, der die Inbetriebnahme außerhalb des Zeitraums bringt: Fehler am Antragsfeld, Wert nicht übernommen', () => {
     const { root, app } = mount();
     setValue(root, 'heatPump.installMonth', '2031-06');
     expect(errOf(root, 'heatPump.installMonth')).toBe('');
     setValue(root, 'heatPump.applicationMonth', '2027-03');
-    expect(errOf(root, 'heatPump.applicationMonth')).toContain('Mit diesem Antragsmonat liegt die Inbetriebnahme außerhalb des Zeitraums (bis 12/2030).');
+    expect(errOf(root, 'heatPump.applicationMonth')).toContain('Mit diesem Antragsmonat liegt die Inbetriebnahme außerhalb des Zeitraums (bis 03/2030).');
     expect(app.getInputs().heatPump.applicationMonth).toBe('');
   });
 
-  it('AK3 Form: 2030-12 gültig, 2031-01 ungültig bei festem Antrag 2027-03', () => {
+  it('A1 AK3 Form: 2030-03 gültig, 2030-04 ungültig bei festem Antrag 2027-03, 2027-02 ungültig', () => {
     const { root, app } = mount();
     setValue(root, 'heatPump.applicationMonth', '2027-03');
-    setValue(root, 'heatPump.installMonth', '2030-12');
+    setValue(root, 'heatPump.installMonth', '2030-03');
     expect(errOf(root, 'heatPump.installMonth')).toBe('');
-    expect(app.getInputs().heatPump.installMonth).toBe('2030-12');
-    setValue(root, 'heatPump.installMonth', '2031-01');
+    expect(app.getInputs().heatPump.installMonth).toBe('2030-03');
+    setValue(root, 'heatPump.installMonth', '2030-04');
     expect(errOf(root, 'heatPump.installMonth')).not.toBe('');
+    setValue(root, 'heatPump.installMonth', '2027-02');
+    expect(errOf(root, 'heatPump.installMonth')).toContain('zwischen 03/2027 und 03/2030');
+  });
+
+  it('A4 Automatischer Antragsmonat: Inbetriebnahme 2027-05 ohne Antrag gibt keine Zeitraum-Meldung, Antrag ist 2027-01', () => {
+    const { root, app } = mount();
+    setValue(root, 'heatPump.applicationMonth', '');
+    setValue(root, 'heatPump.installMonth', '2027-05');
+    expect(errOf(root, 'heatPump.installMonth')).toBe('');
+    expect(errOf(root, 'heatPump.applicationMonth')).toBe('');
+    expect(root.querySelector('[data-field="heatPump.applicationMonth"] .field-note')!.textContent).toBe('automatisch: 2027-01');
+    expect(app.getInputs().heatPump.installMonth).toBe('2027-05');
+  });
+
+  it('A5 Feldhinweis und Feldhilfe nennen APPROVAL_MONTHS (36 Monate), Hinweis leer ohne festen Antrag', () => {
+    const f = SECTIONS.flatMap((s) => s.fields).find((x) => x.path === 'heatPump.installMonth')!;
+    expect(f.help).toContain(`höchstens ${APPROVAL_MONTHS} Monate nach dem Antragsmonat`);
+    const { root } = mount();
+    setValue(root, 'heatPump.applicationMonth', '2027-03');
+    expect(root.querySelector('[data-field="heatPump.installMonth"] .field-note')!.textContent).toBe(
+      `Zulässig bis 03/2030: höchstens ${APPROVAL_MONTHS} Monate nach dem Antragsmonat 03/2027.`,
+    );
+    setValue(root, 'heatPump.applicationMonth', '');
+    expect(root.querySelector('[data-field="heatPump.installMonth"] .field-note')!.textContent).toBe('');
   });
 
   it('AK3 Heizung im Formular (Prüfmonat 2026-11): 2026-11 gültig, 2026-12 abgewiesen mit Zeitraum 01/1986 und 11/2026', () => {
@@ -94,14 +120,6 @@ describe('F1.7/F1.8 Zeitraum im Formular (AK1, AK2, AK3, AK9)', () => {
     expect(app.getInputs().oldHeating.installedMonth).toBe('2004-11');
     setValue(root, 'oldHeating.installedMonth', '1986-01');
     expect(errOf(root, 'oldHeating.installedMonth')).toBe('');
-  });
-
-  it('AK1 Hinweis am Feld Geplante Inbetriebnahme nennt den Zeitraum bis 12/2030 bei festem Antrag 03/2027', () => {
-    const { root } = mount();
-    setValue(root, 'heatPump.applicationMonth', '2027-03');
-    expect(root.querySelector('[data-field="heatPump.installMonth"] .field-note')!.textContent).toBe('Zulässig bis 12/2030: höchstens drei Jahre nach dem Antragsjahr 2027.');
-    setValue(root, 'heatPump.applicationMonth', '');
-    expect(root.querySelector('[data-field="heatPump.installMonth"] .field-note')!.textContent).toBe('');
   });
 
   it('AK9 Antragsmonat-Meldung nennt weiterhin den Bereich 2000 und 2150', () => {
@@ -124,12 +142,12 @@ describe('F7.1 Hinweis, wenn der Zeitpunktvergleich leer bleibt (AK5)', () => {
     store.clear();
     store.setItem(INTRO_KEY, '1');
   });
-  it('AK5 Antragsmonat 06/2022 und Inbetriebnahme 06/2022: kein Zeitpunkt übrig, Hinweistext mit Grenze', () => {
+  it('A6 AK5 Antragsmonat 06/2022 und Inbetriebnahme 06/2022: kein Zeitpunkt übrig, Hinweistext nennt 06/2025', () => {
     const { root } = mount();
     setValue(root, 'heatPump.installMonth', '2022-06');
     setValue(root, 'heatPump.applicationMonth', '2022-06');
     expect(root.querySelector<HTMLElement>('#f-heatPump-applicationMonth-err')!.hidden).toBe(true);
     expect(root.querySelector('#cmp-empty')!.textContent).toContain('Keine Zeitpunkte im Vergleich');
-    expect(root.querySelector('#cmp-empty')!.textContent).toContain('12/2025');
+    expect(root.querySelector('#cmp-empty')!.textContent).toContain('06/2025');
   });
 });

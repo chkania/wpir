@@ -127,3 +127,24 @@ Retro 2026-11-20: 4 Läufe (F37, F38, F39, F5.4). Der Anforderungs-Review fand i
   - Fehleranzeige: umgesetzte Fassung.
   - Anforderung: akzeptiert, freigegeben.
 - Notiz: Reviewer und Author ohne Schreibwerkzeug; Dateien von der Koordination gespeichert. Testdatei aus Speichergründen getrennt (Test-Speicher je gemounteter App ~40 MB in happy-dom, Vorbestand).
+
+## 2026-11-29 – KfW-458-Bewilligungsfrist als Obergrenze, Referenzschlüssel funding.approvalMonths
+
+- Stufen:
+  - Anforderung (requirements-author): 2 Durchgänge (Rückfragen, Überarbeitung nach Entscheidungen), ca. 280 k, ca. 5 min
+  - Anforderungs-Review (requirements-reviewer): 1 Durchgang (2 Runden intern, Merkblatt am PDF geprüft), ca. 160 k, ca. 7 min
+  - Umsetzung (implementer): 2 Durchgänge (Umsetzung, gebündelte Befunde), ca. 310 k, ca. 8 min
+  - Code-Review (code-reviewer): 1 Durchgang (OK, nur geringe Befunde), 43 k, <1 min
+  - QA (qa): 1 Durchgang (DEFECTS, nur A7-Wortlaut), 42 k, ca. 1 min; Befund ohne erneuten Review/QA umgesetzt (nur Testtext)
+- Spät gefunden:
+  - Anforderungs-Review: Konstante gehört nach defaults.ts (N2), nicht sources.ts → Anforderung.
+  - Anforderungs-Review: Bestandseingaben ändern ihr Ergebnis je nach Antragsmonat (bis 11 Monate enger) → Anforderung.
+  - Anforderung: Quellentexte falsch (kfwFixYears „ab 6 Jahren“, Dauer 3 Monate nicht im Merkblatt) → Quellenpflege (F11) hätte früher prüfen können.
+  - QA: A7 und A13 widersprachen sich (Wächterdatei tests/help.test.ts) → Anforderung.
+- Nutzer:
+  - A10: „an Merkblatt-Frist anpassen“ (Ursprung der Dreijahresregel nachgefragt: Nutzervorgabe aus PR #75).
+  - Näherung: 36 Monate ab Antragsmonat (statt genau ab Zusage).
+  - Testkonflikt verwaiste Einträge: Ausnahmeliste (nach Rückfrage „warum verwaist?“).
+  - Konstante umsetzen statt Server-Wert nur als Referenz.
+  - Anforderung freigegeben.
+- Notiz: Die Anforderung war zuerst als Referenz-only geplant; durch die Entscheidung zur Grenze wurde die Konstante Rechenregel. Verhaltensänderung für Bestandseingaben im Änderungsprotokoll.

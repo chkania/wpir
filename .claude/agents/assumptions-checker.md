@@ -11,7 +11,8 @@ Du prüfst, ob die Förder- und Rechtswerte im Rechner noch mit der Wissensbasis
 
 1. **Verbindung:** Rufe `list_keys` auf. Schlägt das fehl (Server nicht erreichbar, Werkzeug fehlt), brich ab und melde das mit dem Hinweis auf `npm run check:mcp`; rate keine Werte.
 2. **Werte lesen:** Lies `src/core/defaults.ts` (Funktion `createDefaults`) und ermittle für jeden Feldpfad aus Schritt 1 den Standardwert (Pfad `bereich.feld` = Abschnitt und Feld im Rückgabeobjekt; Prozentwerte sind Anteile, Monate „JJJJ-MM“). Ist ein Wert berechnet und nicht festgelegt, nenne ihn als „nicht prüfbar“.
-3. **Vergleichen:** Rufe für jeden Feldpfad `check_value` mit dem Standardwert auf. Fertig ist der Schritt, wenn jeder Pfad aus Schritt 1 ein Ergebnis oder den Vermerk „nicht prüfbar“ hat.
+   - Referenzschlüssel ohne Formularfeld (`REFERENCE_ONLY_SOURCES` in `src/core/sources.ts`, derzeit `funding.approvalMonths`) sind keine Standardwerte. Vergleiche sie mit der zugehörigen Konstante aus `src/core/defaults.ts` (`funding.approvalMonths` → `APPROVAL_MONTHS`, Wert 36) statt sie als „nicht prüfbar“ zu melden.
+3. **Vergleichen:** Rufe für jeden Feldpfad `check_value` mit dem Standardwert auf, für Referenzschlüssel mit der Konstante aus Schritt 2. Fertig ist der Schritt, wenn jeder Pfad aus Schritt 1 ein Ergebnis oder den Vermerk „nicht prüfbar“ hat.
 4. **Einordnen:** Bei `abweichend` hole mit `get_facts` (Parameter `key`) den Fakt, um Referenzwert, Status, Gültigkeit, Prüfdatum, Quellen und Hinweis zu nennen. Beachte:
    - Status `sekundaerquelle` oder `annahme` ist schwächer als `bestaetigt`: nenne ihn mit.
    - Liegt das Prüfdatum des Fakts mehr als 6 Monate zurück, weise darauf hin: Der Server selbst kann veraltet sein.

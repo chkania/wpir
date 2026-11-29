@@ -127,14 +127,15 @@ describe('F1.5/F7.1 Antragsmonat im Zeitpunktvergleich (AK5, AK6)', () => {
 });
 
 describe('F7.1 Zeitraum der Inbetriebnahme im Vergleich (AK5)', () => {
-  it('AK5 fester Antragsmonat 03/2027: Zeitpunkte nach 12/2030 entfallen, letzter Zeitpunkt 2030-11', () => {
+  it('AK5 A6 fester Antragsmonat 03/2027: Zeitpunkte nach 03/2030 entfallen, letzter Zeitpunkt 2029-11', () => {
     const inp = defaults();
     inp.heatPump.applicationMonth = '2027-03';
     const c = compareInstallTimes(inp);
     const months = c.rows.map((r) => formatMonth(r.installMonth));
-    expect(months[months.length - 1]).toBe('2030-11');
-    expect(months).not.toContain('2031-05');
-    expect(c.latestInstall).toBe(parseMonth('2030-12'));
+    expect(months[months.length - 1]).toBe('2029-11');
+    expect(months).not.toContain('2030-05');
+    expect(months).not.toContain('2030-11');
+    expect(c.latestInstall).toBe(parseMonth('2030-03'));
   });
 
   it('AK5 ohne festen Antragsmonat bleibt der Zeitraum unbegrenzt (latestInstall null)', () => {
@@ -143,11 +144,11 @@ describe('F7.1 Zeitraum der Inbetriebnahme im Vergleich (AK5)', () => {
     expect(c.latestInstall).toBeNull();
   });
 
-  it('AK5 keine Zeile übrig: leere Liste und Grenze gemeldet', () => {
+  it('AK5 A6 keine Zeile übrig: leere Liste und Grenze 06/2025 gemeldet', () => {
     const inp = defaults();
     inp.heatPump.applicationMonth = '2022-06';
     const c = compareInstallTimes(inp);
     expect(c.rows).toEqual([]);
-    expect(c.latestInstall).toBe(parseMonth('2025-12'));
+    expect(c.latestInstall).toBe(parseMonth('2025-06'));
   });
 });

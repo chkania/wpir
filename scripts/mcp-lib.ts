@@ -46,6 +46,15 @@ export function missingTools(result: unknown): string[] {
   return REQUIRED_TOOLS.filter((t) => !names.has(t));
 }
 
+/**
+ * Verdict of a reference check (F22.5, A10): a calculator constant must match the server's reference value ("gleich").
+ * Returns the problem text, or null when the status is "gleich".
+ */
+export function referenceCheckProblem(key: string, constantName: string, constant: number | string, status: string): string | null {
+  if (status === 'gleich') return null;
+  return `check_value für ${key} (Konstante ${constantName} = ${constant}) lieferte "${status}" statt "gleich"`;
+}
+
 /** Field paths of the server that the calculator does not know (renamed or removed field?). */
 export function unknownKeys(serverKeys: readonly string[], calculatorKeys: Iterable<string>): string[] {
   const known = new Set(calculatorKeys);

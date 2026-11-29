@@ -34,6 +34,8 @@ const KFW_458 =
   'https://www.kfw.de/inlandsfoerderung/Privatpersonen/Bestehende-Immobilie/F%C3%B6rderprodukte/Heizungsf%C3%B6rderung-f%C3%BCr-Privatpersonen-Wohngeb%C3%A4ude-(458)/';
 const KFW_358 =
   'https://www.kfw.de/inlandsfoerderung/Privatpersonen/Bestehende-Immobilie/F%C3%B6rderprodukte/Einzelma%C3%9Fnahmen-Erg%C3%A4nzungskredit-Wohngeb%C3%A4ude-(358-359)/';
+/** KfW-Merkblatt 458 (Heizungsförderung), PDF; also used for the official references below (F11.4). */
+const M458 = 'https://www.kfw.de/PDF/Download-Center/F%C3%B6rderprogramme-(Inlandsf%C3%B6rderung)/PDF-Dokumente/6000005131_M_458.pdf';
 const ESTG_35C = 'https://www.gesetze-im-internet.de/estg/__35c.html';
 /** BEG-EM guideline (Förderrichtlinie) of 17.08.2026 – also used for the official references below (F11.4). */
 const RL = 'https://www.bundesanzeiger.de/pub/publication/jLXvW09kHTQoDINAdoC/content/jLXvW09kHTQoDINAdoC/BAnz%20AT%2027.08.2026%20B1.pdf?inline';
@@ -45,6 +47,12 @@ const kfw = (text: string): DefaultSource => ({ kind: 'quelle', text, url: KFW_4
 const kfwLoan = (text: string): DefaultSource => ({ kind: 'quelle', text, url: KFW_358, asOf: ASOF });
 const tax = (text: string): DefaultSource => ({ kind: 'gesetz', text, url: ESTG_35C });
 const own = 'Bitte durch den eigenen Wert ersetzen.';
+
+/**
+ * Keys without a form field that still need an origin (F11.3): reference values checked against the MCP server
+ * (F22.5), e.g. the approval period (A10). Only these keys may exist in DEFAULT_SOURCES without a field.
+ */
+export const REFERENCE_ONLY_SOURCES = ['funding.approvalMonths'] as const;
 
 export const DEFAULT_SOURCES: Record<string, DefaultSource> = {
   // ---------- Existing heating (Bestandsheizung) ----------
@@ -193,11 +201,11 @@ export const DEFAULT_SOURCES: Record<string, DefaultSource> = {
   },
   'financing.kfwTermYears': kfwLoan('Wählbar sind Laufzeiten von 4 bis 35 Jahren; 20 Jahre als mittlere Annahme.'),
   'financing.kfwGraceYears': kfwLoan('Je nach Laufzeit 1–5 tilgungsfreie Anlaufjahre möglich; 1 Jahr als Annahme.'),
-  'financing.kfwFixYears': kfwLoan('Zinsbindung bei Laufzeiten ab 6 Jahren: 10 Jahre.'),
+  'financing.kfwFixYears': kfwLoan('Zinsbindung: Bei Laufzeiten bis 10 Jahre gilt sie für die gesamte Laufzeit, bei 11 bis 35 Jahren für die ersten 10 Jahre (Merkblatt 358/359 S. 3–4). Der Standard 10 Jahre passt zur Standardlaufzeit von 20 Jahren.'),
   'financing.followUpRate': { kind: 'annahme', text: 'Annahme für den Zins nach Ende der Zinsbindung (Prolongationsangebot der KfW ist heute nicht bekannt).' },
   'financing.useKfwLoan': { kind: 'annahme', text: 'Annahme: Der KfW-Ergänzungskredit wird beantragt. Er ist optional – der Zuschuss (458) wird auch ohne Kredit gewährt. Ohne Haken läuft der Finanzierungsbedarf über den Bankkredit.' },
   'financing.subsidyAsSpecialRepayment': kfwLoan('Während der Zinsbindung sind Sondertilgungen ab 5.000 € ohne Vorfälligkeitsentschädigung möglich; die Laufzeit verkürzt sich. Ohne KfW-Kredit tilgt der Zuschuss den Bankkredit nach den Regeln für Verbraucherdarlehen (§ 500 Abs. 2, § 502 BGB).'),
-  'financing.subsidyDelayMonths': { kind: 'annahme', text: 'Annahme: Auszahlung ca. 3 Monate nach Inbetriebnahme (Nachweis im KfW-Portal, Prüfung).' },
+  'financing.subsidyDelayMonths': { kind: 'annahme', text: 'Annahme, nicht belegt: Die Auszahlung erfolgt nach Prüfung der Nachweise, in der Regel zur Mitte oder zum Ende eines Monats (KfW-Merkblatt 458, S. 9). Die Dauer von ca. 3 Monaten nach Inbetriebnahme steht im Merkblatt nicht; bitte im KfW-Portal bzw. bei der Bank prüfen.' },
   'financing.bankRate': mkt('Verivox: Median-Zins der über das Portal abgeschlossenen Ratenkredite (10.000–30.000 €, 36–84 Monate) im Oktober 2026 6,22 % effektiv; Beispiel Commerzbank (11/2026, 15.000 €, 60 Monate) 6,44 %. Der Durchschnitt aller Banken liegt laut Bundesbank höher (Konsumentenkredite September 2026: 8,91 %), grundschuldbesicherte Modernisierungskredite niedriger (ca. 4,3 %). Default = etwas über dem Portal-Median, weil die Laufzeit hier länger ist. Angebote vergleichen.', 'https://www.verivox.de/kredit/zinsen/', '18.11.2026'),
   'financing.bankTermYears': { kind: 'annahme', text: 'Annahme für die Laufzeit des Bankkredits.' },
   'financing.bankGraceYears': { kind: 'annahme', text: 'Annahme: sofortige Tilgung.' },
@@ -269,6 +277,12 @@ export const DEFAULT_SOURCES: Record<string, DefaultSource> = {
   'funding.cap7plus': kfw('Ab der 7. Wohneinheit je 8.000 €.'),
   'funding.loanMaxPerUnit': kfwLoan('Ergänzungskredit bis 120.000 € je Wohneinheit.'),
   'funding.loan358IncomeLimit': kfwLoan('Zinsverbilligter Kredit 358 bis 90.000 € zu versteuerndes Haushaltseinkommen.'),
+  'funding.approvalMonths': {
+    kind: 'quelle',
+    text: 'Bewilligungszeitraum: Das Vorhaben muss innerhalb von 36 Monaten ab Zusage der KfW vollständig abgeschlossen sein (KfW-Merkblatt 458, Stand 09/2026, S. 7). Der Rechner nutzt 36 Monate ab dem Antragsmonat als Obergrenze für die Inbetriebnahme (F1.7). Die Zusage liegt nie vor dem Antrag; die Grenze liegt daher auf der sicheren Seite, ist aber nicht identisch mit der Frist ab Zusage.',
+    url: M458,
+    asOf: '29.11.2026',
+  },
 
   // ---------- § 35c ----------
   'tax.rateYear1': tax('7 % der Aufwendungen im Jahr des Abschlusses (max. 14.000 €).'),
@@ -282,7 +296,6 @@ export const DEFAULT_SOURCES: Record<string, DefaultSource> = {
 };
 
 // ---------- Official references (F11.4) ----------
-const M458 = 'https://www.kfw.de/PDF/Download-Center/F%C3%B6rderprogramme-(Inlandsf%C3%B6rderung)/PDF-Dokumente/6000005131_M_458.pdf';
 const M358 = 'https://www.kfw.de/PDF/Download-Center/F%C3%B6rderprogramme-(Inlandsf%C3%B6rderung)/PDF-Dokumente/6000005135_M_358_359.pdf';
 const INFOBLATT = 'https://www.kfw.de/PDF/Download-Center/F%C3%B6rderprogramme-(Inlandsf%C3%B6rderung)/PDF-Dokumente/6000004863_Infoblatt_BEG_F%C3%B6rderf%C3%A4hige_Ma%C3%9Fnahmen.pdf';
 
@@ -329,7 +342,7 @@ export const OFFICIAL_REFS: Record<string, OfficialRef[]> = {
   'financing.taxRefundAsSpecialRepayment': [law('§ 500 Abs. 2 BGB', 'https://www.gesetze-im-internet.de/bgb/__500.html'), law('§ 502 BGB', 'https://www.gesetze-im-internet.de/bgb/__502.html')],
   'financing.bankPrepayFee': [law('§ 500 Abs. 2 BGB', 'https://www.gesetze-im-internet.de/bgb/__500.html'), law('§ 502 BGB', 'https://www.gesetze-im-internet.de/bgb/__502.html')],
   'financing.bankPrepayFeeShort': [law('§ 502 Abs. 3 BGB', 'https://www.gesetze-im-internet.de/bgb/__502.html')],
-  'financing.subsidyDelayMonths': [m458('S. 7 „Bewilligungszeitraum“, S. 9 „Auszahlung“')],
+  'financing.subsidyDelayMonths': [m458('S. 9 „Auszahlung“')],
   'financing.kfwEquity': [rl('8.6 (Kombination Zuschuss + Ergänzungskredit)'), m458('S. 9 „Kombination mit anderen Förderprodukten“')],
   'funding.grundRate': [rl('8.4.1 c'), m458('S. 3 „Grundförderung“')],
   'funding.grundRateNewFrom': [rl('8.4.1 c, 8.4.6'), info('1.8')],

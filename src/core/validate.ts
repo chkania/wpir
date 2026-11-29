@@ -1,4 +1,5 @@
 import { formatMonth, formatMonthDe, tryParseMonth } from './dates';
+import { APPROVAL_MONTHS } from './defaults';
 import { INCOME_RANGES } from './income-range';
 
 /**
@@ -113,8 +114,6 @@ export const MONTH_FIELDS: Record<string, boolean> = {
 const MONTH_YEARS: [number, number] = [2000, 2150];
 /** Years back from the check year for the commissioning of the heating (F1.8, Annahme A11). */
 export const HEATING_MAX_AGE_YEARS = 40;
-/** Years after the application year for the planned commissioning (F1.7, Nutzervorgabe A10). */
-export const INSTALL_WINDOW_YEARS = 3;
 
 /**
  * Allowed months of a month field as absolute months [first, last] (dates.ts: year × 12 + month − 1).
@@ -136,12 +135,11 @@ export function heatingBounds(today: Date): [number, number] {
 
 /**
  * Planned commissioning (F1.7) for a fixed application month (absolute): from the application month up to
- * December of the application year plus three. An automatic application month (commissioning − 4 months) always
- * satisfies this window, so only fixed application months need it.
+ * APPROVAL_MONTHS (approval period (Bewilligungszeitraum), A10) after it, both inclusive. An automatic application
+ * month (commissioning − 4 months) always satisfies this window, so only fixed application months need it.
  */
 export function installBounds(application: number): [number, number] {
-  const y = Math.floor(application / 12);
-  return [application, (y + INSTALL_WINDOW_YEARS) * 12 + 11];
+  return [application, application + APPROVAL_MONTHS];
 }
 
 /** Range text for the error message: full years as "2000 und 2150", otherwise "03/2027 und 12/2030". */
