@@ -305,8 +305,8 @@ Achtung: Die Adressen können persönliche Angaben enthalten (z. B. einen Login-
 |---|---|
 | **KfW-Kredit nutzen (358/359)** | Ob Sie den KfW-Ergänzungskredit beantragen. Ohne Haken wird der Teil, den das Eigenkapital nicht deckt, über den Bankkredit finanziert; mit ausreichend Eigenkapital entfällt jeder Kredit. Den Zuschuss gibt es trotzdem, er fließt dann als Einnahme ein (keine Sondertilgung). |
 | **Eigenkapital (Weg mit KfW-Zuschuss)** | Eigenes Geld im Szenario „WP + KfW-Zuschuss“ – auch ohne KfW-Kredit. Den Rest finanziert der KfW-Kredit (wenn „KfW-Kredit nutzen“ angehakt ist, höchstens die förderfähigen Kosten), darüber hinaus bzw. ohne KfW-Kredit der Bankkredit. Beispiel: nur Zuschuss, kein KfW-Kredit, Rest über die Bank – „KfW-Kredit nutzen“ abhaken und hier das Eigenkapital eintragen. |
-| **Zins KfW 358 (zinsverbilligt)** | Für Selbstnutzer mit Einkommen bis 90.000 €. Zinsen sind Annahmen – aktuelle Konditionen bei der Hausbank erfragen. |
-| **Zins KfW 359** | Ergänzungskredit ohne Zinsverbilligung. |
+| **Zins KfW 358 (zinsverbilligt)** | Für Selbstnutzer mit Einkommen bis 90.000 €. Der Standard ist der Sollzins laut KfW-Produktseite für Laufzeiten von 11 bis 25 Jahren; andere Laufzeiten haben andere Sätze. Zinsen sind Annahmen – aktuelle Konditionen bei der Hausbank erfragen. |
+| **Zins KfW 359** | Ergänzungskredit ohne Zinsverbilligung. Der Standard ist der Sollzins laut KfW-Produktseite für Laufzeiten von 11 bis 25 Jahren; andere Laufzeiten haben andere Sätze. |
 | **Laufzeit KfW-Kredit** | 4 bis 35 Jahre. |
 | **Tilgungsfreie Anlaufjahre** | In dieser Zeit werden nur Zinsen gezahlt. |
 | **Zinsbindung** | Danach gilt der Anschlusszins. |

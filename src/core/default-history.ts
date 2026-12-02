@@ -22,6 +22,10 @@ export const DEFAULT_CHANGES: readonly DefaultChange[] = [
     date: '2026-11-18',
     previous: { 'oldHeating.maintenance': 200, 'oldHeating.replacementCost': 12000, 'financing.bankRate': 0.075 },
   },
+  {
+    date: '2026-11-29',
+    previous: { 'financing.kfwRate358': 0.022, 'financing.kfwRate359': 0.046 },
+  },
 ];
 
 /** Version of the defaults a saved data set was created with (stored as `defaultsAsOf`). */

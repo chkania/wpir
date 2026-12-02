@@ -127,7 +127,7 @@ describe('F37 Gespeicherte Szenarien – Bezeichnung', () => {
 
   it('F37.2 exportJson übernimmt den Stand der Standardwerte, wenn er angegeben wird', () => {
     expect(JSON.parse(exportJson(defaults(), '2026-11-17')).defaultsAsOf).toBe('2026-11-17');
-    expect(JSON.parse(exportJson(defaults())).defaultsAsOf).toBe('2026-11-18');
+    expect(JSON.parse(exportJson(defaults())).defaultsAsOf).toBe('2026-11-29');
   });
 });
 

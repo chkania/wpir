@@ -31,6 +31,14 @@ describe('Regression: Default-Szenario', () => {
     }).toMatchSnapshot();
   });
 
+  it('AK4 Standard: Ersparnis KfW-Weg 48.372 €, KfW-Gesamtkosten 76.149,41 €; Sieger und Amortisation unverändert', () => {
+    const r = runAll(defaults());
+    expect(Math.round(r.ref.totalCost - r.kfw.totalCost)).toBe(48372);
+    expect(r2(r.kfw.totalCost)).toBe(76149.41);
+    expect(r.best).toBe('kfw');
+    expect(r.breakEvenKfw && formatMonth(r.breakEvenKfw)).toBe('2031-11');
+  });
+
   it('Jahreswerte', () => {
     const r = runAll(defaults());
     const pick = (s: typeof r.ref) => s.years.map((y) => [y.year, r2(y.total), r2(y.cumulative)]);

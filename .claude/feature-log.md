@@ -148,3 +148,23 @@ Retro 2026-11-20: 4 Läufe (F37, F38, F39, F5.4). Der Anforderungs-Review fand i
   - Konstante umsetzen statt Server-Wert nur als Referenz.
   - Anforderung freigegeben.
 - Notiz: Die Anforderung war zuerst als Referenz-only geplant; durch die Entscheidung zur Grenze wurde die Konstante Rechenregel. Verhaltensänderung für Bestandseingaben im Änderungsprotokoll.
+
+## 2026-12-02 – KfW-Zinsstandards 358/359 an den MCP-Server (Quelle KfW-Produktseite)
+
+- Stufen:
+  - Anforderung (requirements-author): 2 Durchgänge (Quellenklärung, Überarbeitung), ca. 290 k, ca. 6 min
+  - Anforderungs-Review (requirements-reviewer): 1 Durchgang (2 Runden intern, Sachfehler korrigiert), ca. 120 k, ca. 6 min
+  - Umsetzung (implementer): 2 Durchgänge (Umsetzung, gebündelte Befunde), ca. 360 k, ca. 70 min (inkl. Wartezeit auf Hintergrundlauf)
+  - Code-Review (code-reviewer): 1 Durchgang (OK, nur geringe Befunde), 42 k, <1 min
+  - QA (qa): 1 Durchgang (APPROVED), 36 k, ca. 45 min
+- Spät gefunden:
+  - Anforderung: KfW-Produktseite zeigt keine Zinssätze (nur Platzhalter); Quelle war der Konditionenanzeiger, dann per Serverangabe auf die Produktseite → Anforderung.
+  - Anforderung-Review: Band 11–25 Jahre gilt für 1–3 tilgungsfreie Jahre; Schrittweite gehört zu F6 statt F27.5; Ergebnisänderungen in Rechenweg, KI-Export und Monatsbelastung nicht benannt → Anforderung.
+  - Umsetzung: Heap-Limit von tests/ui.test.ts nicht gemessen, Testfälle in eigene Datei verschoben → Umsetzung.
+  - QA/Code-Review: Kommentar zur Heap-Begründung ungeprüft, AK3-Fall überladen → Umsetzung (gebündelt, ohne erneuten Review).
+- Nutzer:
+  - Quelle: dem MCP-Server vertrauen (Produktseite statt Konditionenanzeiger).
+  - Laufzeitbänder: nur Standardsatz 11–25 Jahre.
+  - Zinsstandard: auf Server-Werte umstellen (Entscheidung nach Ersparnis −369 €).
+  - Anforderung: akzeptiert, Reviewer-Fassung freigegeben.
+- Notiz: Der Auftrag verlangte Prüfung der Quelle selbst; das Quellenportal war nicht abrufbar. Umsetzung auf Basis der Serverangabe; die Bandwerte sind auf dem Server als bestätigt geführt.

@@ -64,6 +64,7 @@ describe('F35 Export für KI-Assistenten (Markdown)', () => {
       pos = at;
     }
     expect(md).toContain('Positiv = Ausgabe, negativ = Einnahme');
+    expect(md).toContain('Standardwerte: Stand 29.11.2026');
     expect(md).toContain('Stand 18.11.2026');
     expect(md).not.toMatch(/<[a-z][^>]*>/); // no HTML left over from the derivation page
   });

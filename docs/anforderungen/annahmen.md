@@ -1,6 +1,6 @@
 # Offene Punkte und Annahmen zum Nachprüfen
 
-- A1 Zinssätze KfW 358/359 stammen nur aus einer Sekundärquelle (hausvoraus.de, 10.11.2026; 358 für 20 Jahre interpoliert), der Bankzins aus einem Verivox-Median und der Anschlusszins ist eine Annahme. Die aktuellen Werte stehen in `src/core/defaults.ts`, ihre Herkunft in `src/core/sources.ts`.
+- A1 Standard für den KfW-Kredit 358 (2,53 %) und 359 (4,62 %) ist der Sollzins laut KfW-Produktseite 358/359 für das Laufzeitband 11 bis 25 Jahre (1 bis 3 tilgungsfreie Anlaufjahre, 10 Jahre Zinsbindung), gelesen am 29.11.2026; die Zahlen stehen nur in den Konditionentabellen der Seite. Andere Laufzeiten haben andere Sätze und werden nicht automatisch gewählt. Verbindlich ist der Zins am Tag der Zusage. Der Bankzins stammt aus einem Verivox-Median, der Anschlusszins ist eine Annahme. Die aktuellen Werte stehen in `src/core/defaults.ts`, ihre Herkunft in `src/core/sources.ts`.
 - A7 Markt-Defaults (Preise, Kosten, Wartung) stammen überwiegend aus Ratgeber- und Vergleichsportalen bzw. Verbänden (BDEW, co2online, Verivox, esyoil); für Investitionskosten gibt es keine amtliche Erhebung. Quellen je Feld in `src/core/sources.ts`. Regelmäßig (z. B. halbjährlich) aktualisieren.
 - A2 Ob die Degression der förderfähigen Kosten (−750 €) auch nach 2028 weiterläuft (aktuell: ja, ohne Ende).
 - A3 Wertschöpfungs-Bonus: Die Richtlinie (Nr. 8.4.1 c, 8.4.6) regelt 15 % Grundförderung + 15 % Bonus bei EU-Ursprung „ab dem ersten Quartal 2027“; Stichtag und Nachweis sind noch offen (Infoblatt Nr. 1.8). Angenommen: Anträge ab 01/2027.

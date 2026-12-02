@@ -150,7 +150,7 @@ describe('F27 Einflussgrößen (Karte)', () => {
     expect(root.querySelector('#sens-co2Price')).toBeNull();
   });
 
-  it('F27.7 jeder Regler hat einen Hinweis mit Eingabe und Spanne; Steigerungen mit Erläuterung', () => {
+  it('AK7 F27.7 jeder Regler hat einen Hinweis mit Eingabe und Spanne; Steigerungen mit Erläuterung', () => {
     const { root } = mount();
     const hint = (id: string) => root.querySelector(`#sens-${id}-hint`)!.textContent!;
     expect(hint('elecIncrease')).toContain('Ihre Eingabe: 2,0 % p. a.');
@@ -159,7 +159,7 @@ describe('F27 Einflussgrößen (Karte)', () => {
     expect(hint('jaz')).toContain('Ihre Eingabe: 3,3');
     expect(hint('investment')).toContain('(relativ).');
     expect(hint('co2Price')).toContain('Ihre Eingabe: 220 €/t (2045)');
-    expect(hint('loanRate')).toContain('Ihre Eingabe: KfW 358 2,2 %');
+    expect(hint('loanRate')).toContain('Ihre Eingabe: KfW 358 2,53 %, KfW 359 4,62 %');
     expect(hint('opportunityRate')).toContain('Spanne: 0,0 % bis 7,0 % (Prozentpunkte)');
   });
 

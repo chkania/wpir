@@ -10,7 +10,7 @@ import type { Inputs } from './types';
  *  - Income bonus (Einkommensbonus) 40/30/10 % up to 30/40/50 k€ taxable income (zu versteuerndes Einkommen) (+10 k€ with child), valid since 2026-07-21
  *  - Maximum rate (Höchstsatz) 70 % (80 % for the lowest income bracket)
  *  - Eligible costs (förderfähige Kosten) 28,000 € (1st dwelling unit (Wohneinheit)), from 2027-02-01 reduced by 750 € every six months down to 22,000 € from 08/2030; 2nd–6th unit 15,000 €, from 7th unit 8,000 €
- * KfW 358/359: up to 120,000 € per dwelling unit; 358 up to 90,000 € household income. Interest rates from a secondary source (hausvoraus.de, 2026-11-10).
+ * KfW 358/359: up to 120,000 € per dwelling unit; 358 up to 90,000 € household income. Nominal interest (Sollzins) from the KfW product page 358/359 (retrieved 2026-11-29), band 11 to 25 years.
  * Market and price values: researched on 2026-11-11, checked again on 2026-11-18 (F22.3 report), sources per field in sources.ts.
  * § 35c EStG: 20 % (7/7/6), max. 40,000 €, costs max. 200,000 €, completion by end of 2029 (§ 52 (35a) EStG).
  */
@@ -128,8 +128,8 @@ export function createDefaults(today: Date = new Date()): Inputs {
     financing: {
       kfwEquity: 10000,
       taxEquity: 10000,
-      kfwRate358: 0.022,
-      kfwRate359: 0.046,
+      kfwRate358: 0.0253,
+      kfwRate359: 0.0462,
       kfwTermYears: 20,
       kfwGraceYears: 1,
       kfwFixYears: 10,

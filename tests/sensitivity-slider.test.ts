@@ -163,8 +163,8 @@ describe('F27.5 Spannen', () => {
     expect(last(s)).toBeCloseTo(0.05, 9);
     expect(at(s)).toBe(0);
     const atBase = sliderInputs(i, sliders(i, basis(i)), { loanRate: s.base });
-    expect(atBase.financing.kfwRate358).toBeCloseTo(0.022, 12);
-    // −5 Prozentpunkte: 2,2 % → 0 %, 4,6 % → 0 %, 6,5 % → 1,5 %, 4,0 % → 0 %
+    expect(atBase.financing.kfwRate358).toBeCloseTo(0.0253, 12);
+    // −5 Prozentpunkte: 2,53 % → 0 %, 4,62 % → 0 %, 6,5 % → 1,5 %, 4,0 % → 0 %
     const low = sliderInputs(i, sliders(i, basis(i)), { loanRate: 0 });
     expect(low.financing.kfwRate358).toBe(0);
     expect(low.financing.kfwRate359).toBe(0);
@@ -360,13 +360,13 @@ describe('F27.8 Einstellung gleich Formulareingabe', () => {
 });
 
 describe('F27.5 Kredit-Regler in der Kombination', () => {
-  it('F27.5 Kreditzinsen +1 Prozentpunkt erhöht alle vier Zinsen um dieselbe Differenz', () => {
+  it('AK7 F27.5 Kreditzinsen +1 Prozentpunkt erhöht alle vier Zinsen um dieselbe Differenz', () => {
     const i = defaults();
     const list = sliders(i, basis(i));
     const s = find(list, 'loanRate');
     const moved = sliderInputs(i, list, { loanRate: indexOf(s, 0.01) });
-    expect(moved.financing.kfwRate358).toBeCloseTo(0.032, 9);
-    expect(moved.financing.kfwRate359).toBeCloseTo(0.056, 9);
+    expect(moved.financing.kfwRate358).toBeCloseTo(0.0353, 9);
+    expect(moved.financing.kfwRate359).toBeCloseTo(0.0562, 9);
     expect(moved.financing.bankRate).toBeCloseTo(0.075, 9);
     expect(moved.financing.followUpRate).toBeCloseTo(0.05, 9);
   });

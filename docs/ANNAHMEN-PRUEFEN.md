@@ -12,7 +12,7 @@ Ohne API-Schlüssel: Förder- und Rechtswerte lassen sich in Claude Code gegen d
 
 Der Server `wpir-mcp` liegt in einem eigenen Repo. Diese Punkte sind dort offen und müssen dort umgesetzt werden:
 
-- **Neue Schlüssel mit Referenzwert:** `financing.kfwTermYears` (4–35 Jahre), `financing.kfwGraceYears` (1–5), `financing.kfwFixYears` (gesamte Laufzeit bei bis zu 10 Jahren, sonst die ersten 10 Jahre).
+- **Neue Schlüssel mit Referenzwert:** `financing.kfwTermYears` (4–35 Jahre), `financing.kfwGraceYears` (1–5), `financing.kfwFixYears` (gesamte Laufzeit bei bis zu 10 Jahren, sonst die ersten 10 Jahre). Die Laufzeit-Fakten nennen die Bereiche bisher nur im Text (`kfw358-359-laufzeit` ohne `refs`). Erledigt: `financing.kfwRate358` und `financing.kfwRate359` sind seit 29.11.2026 als Referenzwerte im Server (`kfw358-359-zinssaetze`).
 - **Prüfbare Werte für Fakten ohne Feldpfad:** `prices.co2Path` (Korridor je Jahr) und `heatPump.para14aReduction` (Bereich als Min/Max), damit `check_value` sie vergleicht.
 - **Neue Fakten:** UBA-Strommix (`prices.gridCo2Path`), BAFA-CO₂-Faktoren (`prices.gasCo2Factor`, `prices.oilCo2Factor`), Fraunhofer-JAZ (`heatPump.jaz`).
 
