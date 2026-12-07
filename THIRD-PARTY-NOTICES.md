@@ -202,7 +202,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-## chart.js 4.6.1
+## chart.js 4.6.2
 
 Lizenz: MIT · https://github.com/chartjs/Chart.js
 
@@ -246,7 +246,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## marked 18.2.1
+## marked 18.3.0
 
 Lizenz: MIT · https://github.com/markedjs/marked
 
