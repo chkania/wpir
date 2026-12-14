@@ -29,13 +29,13 @@
     "uqr": "^0.1.3"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "^1.14.0",
+    "@anthropic-ai/sdk": "^1.17.0",
     "@vitest/coverage-v8": "^5.1.2",
     "happy-dom": "^21.0.4",
-    "playwright-core": "^1.65.1",
+    "playwright-core": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "vitest": "^5.1.0"
   }
 }
