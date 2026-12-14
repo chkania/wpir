@@ -2,7 +2,7 @@
 
 Der Wärmepumpen-Investitionsrechner enthält im ausgelieferten Build die folgenden Bibliotheken und Schriften. Sie stehen unter ihren eigenen Lizenzen (nicht unter der PolyForm-Noncommercial-Lizenz des Rechners); die Lizenztexte folgen unverändert.
 
-## @fontsource-variable/inter 5.3.0
+## @fontsource-variable/inter 5.3.1
 
 Lizenz: OFL-1.1 · https://github.com/fontsource/font-files
 
@@ -102,7 +102,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-## @fontsource-variable/jetbrains-mono 5.3.0
+## @fontsource-variable/jetbrains-mono 5.3.1
 
 Lizenz: OFL-1.1 · https://github.com/fontsource/font-files
 
@@ -202,7 +202,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-## chart.js 4.6.2
+## chart.js 4.6.3
 
 Lizenz: MIT · https://github.com/chartjs/Chart.js
 
@@ -246,7 +246,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## marked 18.3.0
+## marked 18.4.0
 
 Lizenz: MIT · https://github.com/markedjs/marked
 
