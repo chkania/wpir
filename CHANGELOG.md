@@ -8,6 +8,11 @@ Alle wesentlichen Änderungen am Wärmepumpen-Investitionsrechner. Das Format or
 - **Minor** (1.x.0): neue Funktionen oder Eingaben sowie bewusst geänderte Rechenmodelle oder Standardwerte (Ergebnisse können sich ändern).
 - **Patch** (1.0.x): Fehlerkorrekturen, Texte, Darstellung – ohne neue Funktionen.
 
+## 1.35.0 – 2026-12-17
+
+### Neu
+- KfW-Ergänzungskredit 358/359 mit Zinsen laut KfW-Produktseite (#89)
+
 ## 1.34.0 – 2026-11-29
 
 ### Neu
