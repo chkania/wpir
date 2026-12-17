@@ -49,4 +49,39 @@ describe('F22.4 Verlauf geänderter Standardwerte', () => {
     expect(savedDefaultsAsOf(null)).toBe('');
     expect(JSON.parse(exportJson(defaults())).defaultsAsOf).toBe(DEFAULTS_AS_OF);
   });
+
+  it('AK1 createDefaults(): KfW 358 2,53 % und KfW 359 4,62 % (Sollzins, Band 11–25 Jahre)', () => {
+    const d = defaults();
+    expect(d.financing.kfwRate358).toBe(0.0253);
+    expect(d.financing.kfwRate359).toBe(0.0462);
+  });
+
+  it('AK2 letzter Eintrag: 2026-11-29 mit den bisherigen KfW-Zinsen; DEFAULTS_AS_OF 2026-11-29; Eintrag 2026-11-18 unverändert', () => {
+    expect(DEFAULT_CHANGES.at(-1)).toEqual({ date: '2026-11-29', previous: { 'financing.kfwRate358': 0.022, 'financing.kfwRate359': 0.046 } });
+    expect(DEFAULTS_AS_OF).toBe('2026-11-29');
+    expect(DEFAULT_CHANGES[0]).toEqual({
+      date: '2026-11-18',
+      previous: { 'oldHeating.maintenance': 200, 'oldHeating.replacementCost': 12000, 'financing.bankRate': 0.075 },
+    });
+  });
+
+  it('AK3 Speicherstand 2026-11-18 mit alten KfW-Zinsen meldet beide Zinsen; Speicherstand 2026-11-29 meldet nichts', () => {
+    const i = defaults();
+    i.financing.kfwRate358 = 0.022;
+    i.financing.kfwRate359 = 0.046;
+    const paths = outdatedDefaults(i, defaults(), '2026-11-18').map((x) => x.path);
+    expect(paths).toEqual(['financing.kfwRate358', 'financing.kfwRate359']);
+    expect(outdatedDefaults(i, defaults(), '2026-11-29')).toEqual([]);
+  });
+
+  it('AK3 eigener KfW-Zins (3,0 %) wird nicht gemeldet und bleibt beim Übernehmen erhalten', () => {
+    const i = defaults();
+    i.financing.kfwRate358 = 0.03;
+    i.financing.kfwRate359 = 0.046;
+    const list = outdatedDefaults(i, defaults(), '2026-11-18');
+    expect(list.map((x) => x.path)).toEqual(['financing.kfwRate359']);
+    applyNewDefaults(i, list);
+    expect(i.financing.kfwRate358).toBe(0.03);
+    expect(i.financing.kfwRate359).toBe(0.0462);
+  });
 });

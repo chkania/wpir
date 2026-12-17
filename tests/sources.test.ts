@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SOURCES, OFFICIAL_REFS, REFERENCE_ONLY_SOURCES, SOURCE_KIND_LABEL } from '../src/core/sources';
 import { SECTIONS } from '../src/ui/fields';
@@ -79,3 +80,55 @@ describe('F1.5 Antragsmonat Herkunft (AK11)', () => {
     expect(paths).not.toContain('heatPump.leadMonths');
   });
 });
+
+describe('AK Zinsstandards KfW 358/359 (KfW-Produktseite, Stand 29.11.2026)', () => {
+  const r358 = DEFAULT_SOURCES['financing.kfwRate358'];
+  const r359 = DEFAULT_SOURCES['financing.kfwRate359'];
+
+  it('AK5 beide Zinsfelder: Quelle KfW-Produktseite 358/359, Stand 29.11.2026, Band 11–25 Jahre', () => {
+    for (const s of [r358, r359]) {
+      expect(s.kind).toBe('quelle');
+      expect(s.url).toBe(r358.url);
+      expect(s.url).toMatch(/kfw\.de\/.*358-359/);
+      expect(s.asOf).toBe('29.11.2026');
+      expect(s.text).toContain('11 bis 25 Jahren');
+      expect(s.text).toContain('1 bis 3 tilgungsfreie');
+      expect(s.text).toContain('Tag der Zusage');
+      expect(s.text).not.toMatch(/hausvoraus|MCP/);
+    }
+  });
+
+  it('AK5 Texte nennen den Satz des Bandes (Soll- und effektiver Zins) und die übrigen Bänder', () => {
+    expect(r358.text).toContain('2,53 % Sollzins');
+    expect(r358.text).toContain('2,56 % effektiv');
+    expect(r358.text).toContain('6–10 Jahre 1,48 %, 26–35 Jahre 2,68 %');
+    expect(r359.text).toContain('4,62 % Sollzins');
+    expect(r359.text).toContain('4,72 % effektiv');
+    expect(r359.text).toContain('6–10 Jahre 4,53 %, 26–35 Jahre 4,63 %');
+  });
+
+  it('AK5 OFFICIAL_REFS der Zinsfelder: genau ein Verweis auf die Produktseite, Richtlinie 8.5.2 a, kein Merkblatt-Verweis', () => {
+    for (const key of ['financing.kfwRate358', 'financing.kfwRate359']) {
+      const refs = OFFICIAL_REFS[key];
+      expect(refs.filter((x) => x.url === r358.url)).toHaveLength(1);
+      expect(refs.filter((x) => x.label.includes('8.5.2 a'))).toHaveLength(1);
+      expect(refs.filter((x) => x.label.includes('Merkblatt 358/359'))).toHaveLength(0);
+    }
+  });
+
+  it('AK8 Kopfkommentar defaults.ts nennt die KfW-Produktseite (29.11.2026, Band 11–25 Jahre), nicht hausvoraus', () => {
+    const head = readFileSync('src/core/defaults.ts', 'utf8').split('export ')[0];
+    expect(head).toContain('KfW product page 358/359 (retrieved 2026-11-29), band 11 to 25 years');
+    expect(head).not.toMatch(/hausvoraus/i);
+  });
+
+  it('AK10 kein Verweis auf hausvoraus in src und docs; Änderungsprotokoll hat den Eintrag 2026-11-29', () => {
+    const walk = (dir: string): string[] =>
+      readdirSync(dir).flatMap((f) => (statSync(`${dir}/${f}`).isDirectory() ? walk(`${dir}/${f}`) : [`${dir}/${f}`]));
+    const files = [...walk('src'), ...walk('docs')].filter((f) => /\.(ts|md|html|css|json)$/.test(f));
+    const hits = files.filter((f) => /hausvoraus/i.test(readFileSync(f, 'utf8')));
+    expect(hits).toEqual([]);
+    expect(readFileSync('docs/anforderungen/aenderungsprotokoll.md', 'utf8')).toContain('2026-11-29');
+  });
+});
+
