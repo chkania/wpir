@@ -315,6 +315,42 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
+    id: 'municipal',
+    title: 'Kommunale Förderung',
+    note: 'Nur ein Betrag (Summe), z. B. aus einem Zuschuss der Gemeinde. Wirkt nur auf den Weg mit KfW-Zuschuss. Der Rechner prüft nicht, ob die kommunale Förderung mit dem KfW-Zuschuss oder anderen Förderungen kombiniert werden darf (Bedingungen des Programms und der KfW). Für dieselbe Maßnahme schließt ein öffentlicher Zuschuss den Steuerbonus nach § 35c EStG in der Regel aus; der Steuer-Weg rechnet deshalb ohne kommunale Förderung. Keine Förder- oder Steuerberatung.',
+    fields: [
+      {
+        path: 'financing.municipalGrant',
+        label: 'Betrag der kommunalen Förderung',
+        type: 'number',
+        unit: '€',
+        step: 500,
+        min: 0,
+        help: '0 = keine kommunale Förderung.',
+      },
+      {
+        path: 'financing.municipalGrantUse',
+        label: 'Wirkung',
+        type: 'select',
+        options: [
+          ['reduce', 'Finanzierungssumme mindern'],
+          ['prepay', 'Sondertilgung'],
+        ],
+        show: (i) => i.financing.municipalGrant > 0,
+        help: 'Finanzierungssumme mindern: Der Betrag senkt im Einbaumonat die Kredite (zuerst der Kredit mit dem höchsten Zins). Sondertilgung: Der Betrag wird bei Auszahlung als Sondertilgung eingesetzt.',
+      },
+      {
+        path: 'financing.municipalGrantDelayMonths',
+        label: 'Auszahlung nach Inbetriebnahme',
+        type: 'number',
+        unit: 'Monate',
+        step: 1,
+        min: 0,
+        show: (i) => i.financing.municipalGrant > 0 && i.financing.municipalGrantUse === 'prepay',
+      },
+    ],
+  },
+  {
     id: 'finance',
     title: 'Finanzierung',
     note: 'Zinssätze sind Annahmen – die aktuellen KfW-Konditionen bitte auf kfw.de bzw. bei der Hausbank prüfen.',

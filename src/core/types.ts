@@ -163,6 +163,12 @@ export interface FinancingInputs {
   windfallRepayMonth: string;
   /** Which loan first: 'auto' = highest interest rate first. */
   windfallTarget: 'auto' | 'kfw' | 'bank';
+  /** Municipal grant (kommunale Förderung) in € as one sum; 0 = none (F40). Only the KfW path is affected. */
+  municipalGrant: number;
+  /** 'reduce' = reduces the loans at installation, 'prepay' = paid out later and used as special repayment (Sondertilgung). */
+  municipalGrantUse: 'reduce' | 'prepay';
+  /** Months from installation until the municipal grant is paid out (only for 'prepay'). */
+  municipalGrantDelayMonths: number;
   /** KfW: minimum special repayment (Sondertilgung) within the first fixed-rate period (Zinsbindung). */
   kfwMinPrepay: number;
   /** KfW: early repayment charge (Vorfälligkeitsentschädigung) after the fixed-rate period (Zinsbindung) (fraction, assumption). */
@@ -367,6 +373,22 @@ export interface WindfallInfo {
   note?: string;
 }
 
+/** Municipal grant (kommunale Förderung) on the KfW path (F40): reduction of the loans or special repayment (Sondertilgung). */
+export interface MunicipalInfo {
+  amount: number;
+  use: 'reduce' | 'prepay';
+  /** Month the grant is booked: installation month (reduce) or payout month (prepay); may lie after the period. */
+  month: number;
+  /** Reduce: reduction of each loan (highest interest rate first, F40.4). */
+  reductions: { loan: string; amount: number }[];
+  /** Prepay: special repayment attempts per loan (F12.9). */
+  attempts: WindfallAttempt[];
+  /** Amount not used for loans: reduce = beyond the loans (reduces equity); prepay = not accepted as special repayment. */
+  unused: number;
+  /** Prepay: payout lies after the analysis period, the claim is included at the end. */
+  afterPeriod: boolean;
+}
+
 /** Investment of the heat pump scenarios at installation (gross €, with the investment price increase), for the derivation page (F32). */
 export interface InvestInfo {
   month: number;
@@ -411,6 +433,8 @@ export interface ScenarioResult {
   /** Replacement heat pumps (Ersatz-Wärmepumpe) after the end of their lifetime (month, gross cost). */
   hpReplacements: { month: number; cost: number }[];
   windfall?: WindfallInfo;
+  /** Municipal grant (kommunale Förderung) on the KfW path (F40). */
+  municipal?: MunicipalInfo;
   /** Investment at installation (heat pump scenarios only). */
   invest?: InvestInfo;
   /** Payout month of the KfW subsidy (Zuschuss); may lie after the period (then included at the end). */

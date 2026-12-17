@@ -258,6 +258,14 @@ function keyFiguresMd(run: RunResult): string {
     ['KfW-Zuschuss bzw. Steuerbonus', (s) => (s.kind === 'kfw' ? fmtEur(s.kfw?.subsidy ?? 0) : s.kind === 'tax' ? (s.feasible ? fmtEur(s.tax?.total ?? 0) : 'nicht möglich') : '–')],
     ['Amortisation', (s) => (s.kind === 'ref' ? '–' : fmtMonth(s.kind === 'kfw' ? run.breakEvenKfw : run.breakEvenTax))],
   ];
+  // Municipal grant (F40) only when entered, on the KfW path only
+  if (run.kfw.municipal) {
+    const m = run.kfw.municipal;
+    rows.splice(5, 0, [
+      'Kommunale Förderung',
+      (s) => (s.kind === 'kfw' ? `${fmtEur(m.amount)} (${m.use === 'reduce' ? 'Finanzierungssumme mindern' : 'Sondertilgung'})` : '–'),
+    ]);
+  }
   const table = mdTable(['Kennzahl', ...all.map((s) => SCENARIO_NAMES[s.kind])], rows.map(([l, f]) => [l, ...all.map(f)]));
   const taxNote = !run.tax.feasible && run.tax.tax?.notes[0] ? `\n- Steuerbonus nicht möglich: ${run.tax.tax.notes[0]}` : '';
   return `## Ergebnis

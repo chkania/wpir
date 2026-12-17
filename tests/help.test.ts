@@ -36,9 +36,17 @@ describe('F15 Benutzerhandbuch – Vollständigkeit', () => {
 
   it('Mitmachen: Ideenliste ist im Handbuch', () => {
     expect(handbook).toContain('### Ideen für die Weiterentwicklung');
-    for (const t of ['Förderprogramme der Länder', 'Förderprogramme der Kommunen', 'Wohnungseigentümergemeinschaften', 'Vermieter']) {
+    for (const t of ['Förderprogramme der Länder', 'Wohnungseigentümergemeinschaften', 'Vermieter']) {
       expect(handbook).toContain(`- ${t}`);
     }
+  });
+
+  it('F40.12 Handbuch: Abschnitt „Kommunale Förderung“ mit den Feldbezeichnungen und dem Hinweis F40.8; Ideenliste ohne Kommunen', () => {
+    expect(handbook).toMatch(/^### Kommunale Förderung$/m);
+    for (const t of ['**Betrag der kommunalen Förderung**', '**Wirkung**', '**Auszahlung nach Inbetriebnahme**', 'Der Rechner prüft nicht, ob die kommunale Förderung']) {
+      expect(handbook, t).toContain(t);
+    }
+    expect(handbook).not.toContain('- Förderprogramme der Kommunen');
   });
 
   it('F39.5 Handbuch: Abschnitt „Angebot und Förderung“ mit Link und Kasten „Nächste Schritte“', () => {

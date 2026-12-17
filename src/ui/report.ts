@@ -94,7 +94,7 @@ function keyFiguresHtml(run: RunResult): string {
   const t = (x: number) => x.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const rows: [string, string, string][] = [
     ['Ohne Wärmepumpe', fmtEur(run.ref.totalCost), 'Gesamtkosten im Zeitraum'],
-    ['WP + KfW-Zuschuss', fmtEur(run.kfw.totalCost), `Zuschuss ${fmtEur(run.kfw.kfw?.subsidy ?? 0)}${run.best === 'kfw' ? ' · bester Weg' : ''}`],
+    ['WP + KfW-Zuschuss', fmtEur(run.kfw.totalCost), `Zuschuss ${fmtEur(run.kfw.kfw?.subsidy ?? 0)}${run.kfw.municipal ? ` · Kommunale Förderung ${fmtEur(run.kfw.municipal.amount)}` : ''}${run.best === 'kfw' ? ' · bester Weg' : ''}`],
     [
       'WP + Steuerbonus',
       run.tax.feasible ? fmtEur(run.tax.totalCost) : 'nicht möglich',

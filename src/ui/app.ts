@@ -1183,6 +1183,7 @@ export function mountApp(root: HTMLElement, env: AppEnv = {}): AppController {
           <dt>Fördersatz (selbstgenutzte WE)</dt><dd>${fmtPct(k.ownerUnitRate)} <small>max. ${fmtPct(k.maxRate)}</small></dd>
           <dt>Förderfähige Kosten</dt><dd>${fmtEur(k.eligibleCosts)} <small>Höchstbetrag ${fmtEur(k.capTotal)}</small></dd>
           <dt>Zuschuss</dt><dd><strong>${fmtEur(k.subsidy)}</strong></dd>
+          ${run.kfw.municipal ? `<dt>Kommunale Förderung</dt><dd>${fmtEur(run.kfw.municipal.amount)} <small>${run.kfw.municipal.use === 'reduce' ? 'Finanzierungssumme mindern' : `Sondertilgung ${fmtMonth(run.kfw.municipal.month)}`}</small></dd>` : ''}
         </dl>`
       : '<p class="muted">Keine Installation im Zeitraum.</p>';
     const taxHtml = t

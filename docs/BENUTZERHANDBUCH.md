@@ -299,6 +299,20 @@ Achtung: Die Adressen können persönliche Angaben enthalten (z. B. einen Login-
 | **Kindergeldberechtigtes Kind unter 18** | Familienzuschlag: Die Grenzen des Einkommensbonus steigen um 10.000 € (nicht beim KfW-Kredit 358). |
 | **Einkommensteuerschuld** | Begrenzt den Steuerbonus pro Jahr. 0 = keine Begrenzung. |
 
+### Kommunale Förderung
+
+Für einen Zuschuss der Gemeinde oder des Landkreises, der zusätzlich zur Bundesförderung gewährt wird. Sie tragen nur einen Betrag ein – bei mehreren Programmen die Summe.
+
+| Feld | Bedeutung |
+|---|---|
+| **Betrag der kommunalen Förderung** | Gesamtbetrag in Euro. 0 = keine kommunale Förderung. |
+| **Wirkung** | **Finanzierungssumme mindern**: Der Betrag senkt im Einbaumonat die Kredite; die Laufzeit bleibt, die Rate sinkt. **Sondertilgung**: Der Betrag wird bei Auszahlung als Sondertilgung eingesetzt. |
+| **Auszahlung nach Inbetriebnahme** | Nur bei „Sondertilgung“: Monate nach der Inbetriebnahme bis zur Auszahlung. Ist die Sondertilgung in diesem Monat nicht möglich, bleibt der Betrag als Einnahme gebucht; der Rechner meldet es unter „Wichtige Ereignisse“. |
+
+Bei der Wirkung „Sondertilgung“ heben sich Einnahme und Tilgung in den Einmalbeträgen der monatlichen Belastung auf (Netto-Effekt 0 €, daher kein Eintrag dort); die Rate folgt den Kreditbedingungen. Die Förderung wirkt nur auf den Weg mit KfW-Zuschuss; der Steuer-Weg rechnet ohne kommunale Förderung. Ist der Betrag größer als die Kredite, mindert der Rest das Eigenkapital. Bei mehreren Krediten wirkt der Betrag zuerst auf den Kredit mit dem höchsten Zins, bei gleichem Zins zuerst auf den KfW-Kredit. Die Auswahl des Kredits können Sie nicht ändern.
+
+**Hinweis:** Der Rechner prüft nicht, ob die kommunale Förderung mit dem KfW-Zuschuss oder anderen Förderungen kombiniert werden darf. Es gelten die Bedingungen des Programms und der KfW. Für dieselbe Maßnahme schließt ein öffentlicher Zuschuss den Steuerbonus nach § 35c EStG in der Regel aus. Das ist keine Förder- oder Steuerberatung.
+
 ### Finanzierung
 
 | Feld | Bedeutung |
@@ -418,7 +432,7 @@ Förderbedingungen, Preise und Zinsen werden regelmäßig geprüft. Liegt die le
 
 ### Wichtige Ereignisse & Hinweise
 
-- **Hinweise** (Kästen oben) erklären Förder- und Steuerbedingungen für Ihren Fall – z. B. ob der Klimageschwindigkeitsbonus erreichbar ist, ob ein Einkommensbonus greift oder bis wann der Steuerbonus möglich ist. Bei einem Bio-Anteil im heutigen Tarif erinnert ein Hinweis daran, den Preis genau dieses Tarifs einzutragen. Orange markierte Hinweise sind Nachteile, die leicht übersehen werden.
+- **Hinweise** (Kästen oben) erklären Förder- und Steuerbedingungen für Ihren Fall – z. B. ob der Klimageschwindigkeitsbonus erreichbar ist, ob ein Einkommensbonus greift oder bis wann der Steuerbonus möglich ist. Bei einem Bio-Anteil im heutigen Tarif erinnert ein Hinweis daran, den Preis genau dieses Tarifs einzutragen. Bei einer kommunalen Förderung weist ein Hinweis darauf hin, dass der Steuer-Weg ohne sie rechnet. Orange markierte Hinweise sind Nachteile, die leicht übersehen werden.
 - Die **Zeitleiste** zeigt datierte Ereignisse je Szenario: Förderantrag, Inbetriebnahme, Auszahlung des Zuschusses, Steuererstattungen (die letzte ist hervorgehoben), Kauf eines Ersatzkessels, Bio-Treppe, Ende der Zinsbindung, Sondertilgungen und Tilgungsende.
 
 ### Diagramme
@@ -550,7 +564,6 @@ Diese Themen stehen schon auf der Ideenliste. Wenn du dich in einem davon ausken
 **Weitere Förderprogramme**
 
 - Förderprogramme der Länder
-- Förderprogramme der Kommunen
 
 **Weitere Zielgruppen**
 

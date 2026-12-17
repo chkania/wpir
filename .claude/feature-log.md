@@ -168,3 +168,26 @@ Retro 2026-11-20: 4 Läufe (F37, F38, F39, F5.4). Der Anforderungs-Review fand i
   - Zinsstandard: auf Server-Werte umstellen (Entscheidung nach Ersparnis −369 €).
   - Anforderung: akzeptiert, Reviewer-Fassung freigegeben.
 - Notiz: Der Auftrag verlangte Prüfung der Quelle selbst; das Quellenportal war nicht abrufbar. Umsetzung auf Basis der Serverangabe; die Bandwerte sind auf dem Server als bestätigt geführt.
+
+## 2026-12-17 – Kommunale Förderung (F40): Minderung oder Sondertilgung
+
+- Stufen:
+  - Anforderung (requirements-author): 2 Durchgänge (Fragen OP1–OP5, dann Abschluss), ca. 153 k + 161 k, ca. 4 min + ca. 4 min
+  - Anforderungs-Review (requirements-reviewer): 1 Durchgang (QUESTIONS, Rechenfehler + Überarbeitung), ca. 120 k, ca. 6 min
+  - Umsetzung (implementer): 1 Durchgang + 1 Nachlauf (gebündelte Befunde), ca. 259 k + 278 k, ca. 25 min + ca. 3 min
+  - Code-Review (code-reviewer): 1 Durchgang (OK, nur geringe Befunde), 57 k, ca. 1 min
+  - QA (qa): 1 Durchgang (APPROVED), 51 k, ca. 1,5 min
+- Spät gefunden:
+  - Anforderung: Einnahme bei „Finanzierungssumme mindern“ fehlte (Betrag ging verloren) → Anforderung (Reviewer).
+  - Anforderung: Sondertilgung-Zinswirkung ab Folgemonat, Mindestbetrag 5.000 € für KfW, tilgungsfreie Anlaufjahre → Anforderung (Reviewer).
+  - Anforderung: § 35c-Quelle war zu schwach belegt (BMF-Schreiben 2021 Rz. 58 nicht unterschieden) → Anforderung (Reviewer).
+  - Umsetzung: Speicherproblem in tests/ui.test.ts (vorher vorhanden), Test-Harness-Umgehung → Umsetzung; Basis-Tests vorher rot durch veraltete node_modules (npm ci).
+  - Code-Review: doppelte Warnung, Ereignistext ohne Kredit, kostenfreie Grenze nach Minderung → Umsetzung (gebündelt, ohne erneuten Review).
+- Nutzer:
+  - Kommunale Programme: ein Betrag als Summe.
+  - Auszahlung: Monate nach Inbetriebnahme.
+  - Wirkung: Minderung ab Einbau, Sondertilgung im Auszahlungsmonat.
+  - Steuer-Weg: nur KfW-Szenario; Begründung § 35c ins Requirement (nach Rückfrage mit Recherche).
+  - Einnahme bei Minderung: im Einbaumonat (Reviewer-Empfehlung).
+  - Anforderung: angenommen, dann nach Überarbeitung freigegeben.
+- Notiz: Auftrag widersprach der Produktbeschreibung (Kommunen waren ausgeschlossen); Änderung ausdrücklich beauftragt, im Änderungsprotokoll vermerkt.

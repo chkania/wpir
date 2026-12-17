@@ -56,6 +56,9 @@ export const NUMBER_LIMITS: Record<string, [number, number]> = {
   'financing.bankTermYears': [1, 50],
   'financing.bankGraceYears': [0, 50],
   'financing.subsidyDelayMonths': [0, 120],
+  // Municipal grant (F40.9): amount up to the same limit as the bank free allowance (A13), delay as for the KfW subsidy
+  'financing.municipalGrant': [0, 1e7],
+  'financing.municipalGrantDelayMonths': [0, 120],
   'financing.taxRefundMonth': [1, 12],
   'financing.kfwFeeAfterFix': [0, 1],
   'financing.bankPrepayFee': [0, 1],
@@ -156,6 +159,7 @@ export const SELECT_VALUES: Record<string, readonly string[]> = {
   'heatPump.emitter': ['floor', 'largeRadiators', 'radiators'],
   'building.renovationScope': ['partial', 'full'],
   'financing.windfallTarget': ['auto', 'kfw', 'bank'],
+  'financing.municipalGrantUse': ['reduce', 'prepay'],
   'building.incomeRange': INCOME_RANGES.map((r) => r.code),
 };
 

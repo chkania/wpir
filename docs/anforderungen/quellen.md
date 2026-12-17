@@ -15,3 +15,5 @@ Stand: abgerufen 2026-11-11
 - Energieberatung der Verbraucherzentrale, Angebotsvergleich Wärmepumpe (abgerufen 2026-11-20; laut Seite kostenfrei): https://verbraucherzentrale-energieberatung.de/beratung/waermepumpen-angebote/ (Weg zum Angebot, F39)
 - dena-Expertenliste „Energieeffizienz-Experten“ (abgerufen 2026-11-20): https://www.energie-effizienz-experten.de/ (Weg zum Angebot, F39)
 - Marktdaten (recherchiert 2026-11-11): BDEW Gas-/Strompreisanalyse, Destatis, esyoil, Verivox, co2online (Wartung), Schwäbisch Hall (Kesselkosten), Fraunhofer ISE (JAZ-Feldtest), DGS (EEG-Vergütung), 42watt (Modernisierungskredit), Finanztip (Biogas) – Links im Info-Popover des jeweiligen Felds.
+- § 35c EStG (Wortlaut Abs. 3 Satz 2, Steuerermäßigung bei öffentlicher Förderung): https://www.gesetze-im-internet.de/estg/__35c.html
+- BMF-Schreiben zu § 35c EStG vom 14.01.2021, Rz. 58 (Ausschluss bei öffentlicher Förderung, z. B. durch die KfW): Hinweis: Dieses Schreiben ist durch das BMF-Schreiben vom 21.08.2025 ersetzt. Die Randnummern des neuen Schreibens sind für 2025 nicht geprüft (PDF nicht abrufbar). Vor einer Änderung der Annahme A14 prüfen.

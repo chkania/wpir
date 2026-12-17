@@ -37,6 +37,7 @@ Ein Angebot ist nur dann mit anderen vergleichbar, wenn alle denselben Leistungs
 
 Der KfW-Zuschuss für Heizungen (Programm 458) folgt einer festen Reihenfolge, die im Merkblatt beschrieben ist. Halten Sie sie ein, denn die Reihenfolge entscheidet über die Förderung.
 
+- Kommunale Förderungen haben eigene Regeln. Sie müssen unter Umständen schon vor dem Vertragsschluss beantragt werden. Beachten Sie unbedingt die jeweiligen Bedingungen des Programms, bevor Sie einen Vertrag unterschreiben, und fragen Sie bei Ihrer Gemeinde nach.
 - Lassen Sie die Bestätigung zum Antrag (BzA) von einem Energieeffizienz-Experten oder einem Fachunternehmen ausstellen. Eine Liste qualifizierter Fachkräfte führen die <a href="https://www.energie-effizienz-experten.de/" target="_blank" rel="noopener" title="Energieeffizienz-Experten, Expertenliste (öffnet in neuem Tab)">Energieeffizienz-Experten</a>.
 - Schließen Sie einen Liefer- oder Leistungsvertrag mit einer aufschiebenden oder auflösenden Bedingung. Der Vertrag nennt das voraussichtliche Umsetzungsdatum.
 - Stellen Sie den Antrag in „Meine KfW“ mit der Bestätigung zum Antrag und dem Vertrag, und zwar vor dem Vorhabenbeginn. Ein Vertrag ohne Bedingung oder der Beginn der Bauarbeiten gilt als Vorhabenbeginn; ein Beginn vor dem Antrag schließt die Förderung aus.
