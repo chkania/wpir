@@ -42,7 +42,7 @@ Das Prinzip steht hier, die Einzelheiten in der genannten Anforderung (einzige Q
 - **Kein Angebots- oder Beratungsersatz** und kein Förderantrag.
 - **Nicht für Profis gebaut:** keine Funktionen, die nur Fachleute brauchen (z. B. Kundenverwaltung, Mandanten, Reports für Dritte als Dienst).
 - **Nicht gemeint:** Neubau und Gewerbe- bzw. Nichtwohngebäude.
-- **Derzeit nicht abgedeckt, mögliche Erweiterung:** Vermieter, Wohnungseigentümergemeinschaften, Förderprogramme der Länder und Kommunen (stehen als Ideen im Benutzerhandbuch).
+- **Derzeit nicht abgedeckt, mögliche Erweiterung:** Vermieter, Wohnungseigentümergemeinschaften, Förderprogramme der Länder (stehen als Ideen im Benutzerhandbuch). Die kommunale Förderung ist als ein Betrag erfasst (F40).
 - **Kein Online-Dienst:** keine Konten, kein Server, keine Zusammenarbeit mehrerer Personen im Rechner, keine Benachrichtigungen.
 
 ## Leitplanken für neue Anforderungen

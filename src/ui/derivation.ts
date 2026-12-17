@@ -255,7 +255,32 @@ function kfwHtml(inp: Inputs, run: RunResult): string {
   }
   return `<p>Der Zuschuss der KfW (Programm 458) ist ein Prozentsatz der förderfähigen Kosten. Die Sätze hängen vom Antragsmonat ab – der Antrag muss vor dem Vertrag gestellt werden, deshalb rechnet der Rechner mit dem eingetragenen Antragsmonat, sonst mit 4 Monaten vor der Inbetriebnahme.${inp.building.ownerOccupied ? '' : ' Boni gibt es nur bei Selbstnutzung.'} Grenzwerte: Höchstsatz ${pct(f.maxRate)}, bei niedrigem Einkommen ${pct(f.maxRateLowIncome)}.</p>
     ${calcTable('KfW-Zuschuss', rows)}
-    ${notesHtml(k.notes)}`;
+    ${notesHtml(k.notes)}${municipalHtml(run)}`;
+}
+
+/** Municipal grant (F40.7): amount, effect and month, then per loan the reduction or special repayment, and what remains unused. */
+function municipalHtml(run: RunResult): string {
+  const m = run.kfw.municipal;
+  if (!m) return '';
+  const rows: CalcRow[] = [
+    [
+      'Kommunale Förderung',
+      `${m.use === 'reduce' ? 'Finanzierungssumme mindern' : 'Sondertilgung'}, ${m.use === 'reduce' ? 'Einbaumonat' : 'Auszahlung'} ${fmtMonth(m.month)}${m.afterPeriod ? ' (nach dem Betrachtungszeitraum, als Forderung eingerechnet)' : ''}`,
+      fmtEur(m.amount),
+    ],
+  ];
+  for (const r of m.reductions) rows.push([r.loan, 'gemindert um', fmtEur(r.amount)]);
+  for (const a of m.attempts) {
+    rows.push([a.loan, a.status === 'applied' ? `Sondertilgung ${fmtMonth(m.month)}` : `Sondertilgung ${fmtMonth(m.month)} – ${a.reason ?? 'nicht möglich'}`, fmtEur(a.applied)]);
+  }
+  if (m.unused > 0.5) {
+    rows.push([
+      m.use === 'reduce' ? 'Übersteigt die Kredite' : 'Nicht eingesetzt',
+      m.use === 'reduce' ? 'mindert das Eigenkapital im Einbaumonat' : 'bleibt als Einnahme gebucht',
+      fmtEur(m.unused),
+    ]);
+  }
+  return calcTable('Kommunale Förderung', rows);
 }
 
 function taxHtml(inp: Inputs, run: RunResult): string {

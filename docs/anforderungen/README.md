@@ -61,6 +61,7 @@ Zweck, Benutzer, Grundentscheidungen und Abgrenzung stehen in der [Produktbeschr
 | [F37](F37-szenarien-im-browser-speichern.md) | Szenarien im Browser speichern und vergleichen |
 | [F38](F38-werkzeugleiste-mit-menues.md) | Werkzeugleiste mit Menüs |
 | [F39](F39-weg-zum-angebot.md) | Weg zum Angebot und zur Förderung |
+| [F40](F40-kommunale-foerderung.md) | Kommunale Förderung (Minderung oder Sondertilgung) |
 
 ## Nicht-funktionale Anforderungen
 

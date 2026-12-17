@@ -21,6 +21,32 @@ class MemoryStorage implements Storage {
 }
 const store = new MemoryStorage();
 
+/**
+ * The app adds document/window listeners on every mount and has no teardown (mountApp has no destroy method; a separate
+ * ticket for such a teardown is open, number still to be assigned). In this file each test mounts again, and the listeners
+ * would keep all earlier app states (and their results) alive until the worker runs out of heap.
+ * The listeners a test registers are removed after it. This is a test-only workaround, the app itself is unchanged.
+ */
+type Registration = [EventTarget, string, EventListenerOrEventListenerObject, boolean | AddEventListenerOptions | undefined];
+let registrations: Registration[] = [];
+const originalAdd = new Map<EventTarget, typeof document.addEventListener>();
+beforeEach(() => {
+  for (const target of [document, window] as EventTarget[]) {
+    const add = target.addEventListener.bind(target);
+    originalAdd.set(target, add);
+    target.addEventListener = (type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) => {
+      registrations.push([target, type, listener, options]);
+      add(type, listener, options);
+    };
+  }
+});
+afterEach(() => {
+  for (const [target, type, listener, options] of registrations) target.removeEventListener(type, listener, options);
+  registrations = [];
+  for (const target of [document, window] as EventTarget[]) target.addEventListener = originalAdd.get(target) as typeof target.addEventListener;
+  originalAdd.clear();
+});
+
 function mount() {
   document.body.innerHTML = '<div id="app"></div>';
   const root = document.getElementById('app')!;

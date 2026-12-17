@@ -3,7 +3,7 @@ import { incomeRangeLabel, incomeRangeValue } from './income-range';
 import { cap1At, incomeBonusRate, kfwLoanVariant, kgbRateAt } from './funding';
 import { annualHeatDemand, createPriceModel, energySplit, parsePath } from './prices';
 import { estimateJaz } from './jaz';
-import { runAll, type RunResult } from './simulation';
+import { MUNICIPAL, runAll, type RunResult } from './simulation';
 import type { Inputs, ScenarioResult } from './types';
 
 export type EventScenario = 'ref' | 'kfw' | 'tax' | 'all';
@@ -157,6 +157,7 @@ export function keyEvents(inp: Inputs, run: RunResult, today?: Date): KeyEvents 
   addLoanEvents(timeline, tax, 'tax');
   addWindfallEvents(timeline, kfw, 'kfw');
   addWindfallEvents(timeline, tax, 'tax');
+  addMunicipalEvents(timeline, kfw);
 
   if (tax.tax?.eligible) {
     const refundMonth = Math.min(12, Math.max(1, Math.round(inp.financing.taxRefundMonth)));
@@ -246,6 +247,53 @@ function order(e: KeyEvent): number {
 function repaidLoan(s: ScenarioResult, label: string, month?: number): string | null {
   const l = s.loans.find((x) => x.extras.some((e) => e.label === label && e.applied > 0 && (month === undefined || e.month === month)));
   return l ? l.name : null;
+}
+
+/** Municipal grant (F40.7): reduction of the loans at installation, payout as special repayment, and special repayments that failed or were partial. */
+function addMunicipalEvents(timeline: KeyEvent[], s: ScenarioResult): void {
+  const m = s.municipal;
+  if (!m || m.afterPeriod) return;
+  if (m.use === 'reduce') {
+    for (const r of m.reductions) {
+      timeline.push({
+        month: m.month,
+        scenario: 'kfw',
+        level: 'important',
+        title: `${MUNICIPAL} mindert ${r.loan} um ${eur(r.amount)}`,
+        detail: 'Die Finanzierungssumme sinkt im Einbaumonat; die Laufzeit bleibt, die Rate sinkt.',
+      });
+    }
+    if (m.unused > 0.5) {
+      timeline.push({
+        month: m.month,
+        scenario: 'kfw',
+        level: 'info',
+        title: `${eur(m.unused)} der kommunalen Förderung übersteigen die Kredite`,
+        detail: 'Der Rest mindert das Eigenkapital im Einbaumonat.',
+      });
+    }
+    return;
+  }
+  const applied = m.attempts.filter((a) => a.applied > 0);
+  const parts = applied.map((a) => `${eur(a.applied)} auf ${a.loan}`);
+  timeline.push({
+    month: m.month,
+    scenario: 'kfw',
+    level: 'important',
+    title: 'Auszahlung kommunale Förderung',
+    detail:
+      m.attempts.length === 0
+        ? 'Es gibt keinen Kredit; der Betrag bleibt als Einnahme gebucht.'
+        : parts.length > 0
+          ? `Sondertilgung: ${parts.join(', ')}.`
+          : 'Nicht als Sondertilgung eingesetzt; der Betrag bleibt als Einnahme gebucht.',
+    amount: -m.amount,
+  });
+  for (const a of m.attempts) {
+    if (a.status !== 'applied') {
+      timeline.push({ month: m.month, scenario: 'kfw', level: 'warning', title: `${MUNICIPAL} nicht als Sondertilgung für ${a.loan}`, detail: a.reason });
+    }
+  }
 }
 
 function addWindfallEvents(timeline: KeyEvent[], s: ScenarioResult, scenario: 'kfw' | 'tax'): void {
@@ -459,6 +507,17 @@ function fundingHints(inp: Inputs, run: RunResult, start: number): KeyEvent[] {
     );
   } else if (t) {
     out.push(hint('warning', 'Steuerbonus nicht möglich', t.notes.join(' ')));
+  }
+
+  // Municipal grant (kommunale Förderung) counts only on the KfW path (F40.5)
+  if (inp.financing.municipalGrant > 0) {
+    out.push(
+      hint(
+        'info',
+        'Kommunale Förderung nur im Weg mit KfW-Zuschuss',
+        'Der Steuer-Weg rechnet ohne kommunale Förderung. § 35c EStG schließt die Steuerermäßigung bei öffentlicher Förderung derselben Maßnahme in der Regel aus.',
+      ),
+    );
   }
   return out;
 }

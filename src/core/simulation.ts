@@ -12,8 +12,10 @@ import type {
   InvestInfo,
   LoanInfo,
   MonthRow,
+  MunicipalInfo,
   ScenarioKind,
   ScenarioResult,
+  WindfallAttempt,
   WindfallInfo,
   YearRow,
 } from './types';
@@ -21,6 +23,8 @@ import type {
 export const SUBSIDY = 'Zuschuss';
 export const TAX_REFUND = 'Steuererstattung';
 const WINDFALL = 'Einmalzahlung';
+/** Label of the municipal grant (kommunale Förderung) in the loan extras and the events (F40). */
+export const MUNICIPAL = 'Kommunale Förderung';
 
 /**
  * § 14a EnWG module 1 is granted per metering point (Marktlokation) (meter), not per device (F13.6).
@@ -70,6 +74,62 @@ function windfallOrder<T extends { name: string; spec: LoanSpec }>(loans: T[], t
     if (target === 'bank' && isKfw(a) !== isKfw(b)) return isKfw(a) ? 1 : -1;
     return rateAt(b) - rateAt(a);
   });
+}
+
+/**
+ * Applies a special repayment (Sondertilgung) of `amount` in `month` to the loans in the given order (F12.9): a loan that
+ * cannot take the amount (e.g. below the minimum amount) passes the rest on to the next one. Applied parts are kept in the loan.
+ */
+function prepayLoans<T extends { name: string; spec: LoanSpec }>(
+  loans: T[],
+  results: Map<T, LoanResult>,
+  amount: number,
+  month: number,
+  target: string,
+  label: string,
+): { attempts: WindfallAttempt[]; remaining: number; fees: number } {
+  let remaining = amount;
+  let fees = 0;
+  const attempts: WindfallAttempt[] = [];
+  for (const l of windfallOrder(loans, target, month)) {
+    if (remaining <= 0.005) break;
+    const spec: LoanSpec = {
+      ...l.spec,
+      extraRepayments: [...(l.spec.extraRepayments ?? []), { month, amount: remaining, label }],
+    };
+    const res = loanScheduleDetailed(spec);
+    const r = res.extras.find((x) => x.label === label)!;
+    attempts.push({ loan: l.name, applied: r.applied, fee: r.fee, status: r.status, reason: r.reason, paidOff: r.paidOff });
+    if (r.applied > 0) {
+      l.spec = spec;
+      results.set(l, res);
+      remaining -= r.applied;
+      fees += r.fee;
+    }
+  }
+  return { attempts, remaining, fees };
+}
+
+/**
+ * Municipal grant as reduction (F40.2, F40.4): lowers the principal of the loans at installation, highest interest rate
+ * first (KfW first on equal rate). What the loans cannot absorb is returned as `excess` (it reduces the equity instead).
+ */
+function reduceLoans<T extends { name: string; spec: LoanSpec }>(
+  loans: T[],
+  amount: number,
+  month: number,
+): { reductions: { loan: string; amount: number }[]; excess: number } {
+  let rest = amount;
+  const reductions: { loan: string; amount: number }[] = [];
+  for (const l of windfallOrder(loans, 'auto', month)) {
+    if (rest <= 0.005) break;
+    const take = Math.min(rest, l.spec.principal);
+    if (take <= 0) continue;
+    l.spec = { ...l.spec, principal: l.spec.principal - take };
+    reductions.push({ loan: l.name, amount: take });
+    rest -= take;
+  }
+  return { reductions, excess: Math.max(0, rest) };
 }
 
 const LABELS: Record<ScenarioKind, string> = {
@@ -274,6 +334,7 @@ export function simulate(inp: Inputs, kind: ScenarioKind, installOverride?: numb
 
   const loans: LoanInfo[] = [];
   let windfall: WindfallInfo | undefined;
+  let municipal: MunicipalInfo | undefined;
   let kfwRes: ScenarioResult['kfw'];
   let taxRes: ScenarioResult['tax'];
   let invest: InvestInfo | undefined;
@@ -365,7 +426,7 @@ export function simulate(inp: Inputs, kind: ScenarioKind, installOverride?: numb
     };
 
     /** Calculates the loans and distributes the one-off payment (Einmalzahlung) (e.g. life insurance) as special repayment (Sondertilgung). */
-    const runLoans = (planned: { name: string; spec: LoanSpec }[]) => {
+    const runLoans = (planned: { name: string; spec: LoanSpec }[], municipalPrepay?: { month: number; amount: number }) => {
       const active = planned.filter((l) => l.spec.principal > 0);
       const results = new Map(active.map((l) => [l, loanScheduleDetailed(l.spec)] as const));
       const avail = tryParseMonth(fin.windfallMonth);
@@ -396,27 +457,19 @@ export function simulate(inp: Inputs, kind: ScenarioKind, installOverride?: numb
         } else if (active.length === 0) {
           windfall.note = 'Es gibt keinen Kredit, der getilgt werden könnte.';
         } else {
-          let remaining = fin.windfallAmount;
-          for (const l of windfallOrder(active, fin.windfallTarget, wfMonth)) {
-            if (remaining <= 0.005) break;
-            const spec: LoanSpec = {
-              ...l.spec,
-              extraRepayments: [...(l.spec.extraRepayments ?? []), { month: wfMonth, amount: remaining, label: WINDFALL }],
-            };
-            const res = loanScheduleDetailed(spec);
-            const r = res.extras.find((x) => x.label === WINDFALL)!;
-            windfall.attempts.push({ loan: l.name, applied: r.applied, fee: r.fee, status: r.status, reason: r.reason, paidOff: r.paidOff });
-            if (r.applied > 0) {
-              l.spec = spec;
-              results.set(l, res);
-              remaining -= r.applied;
-              windfall.fees += r.fee;
-            }
-          }
-          windfall.used = fin.windfallAmount - remaining;
-          windfall.unused = remaining;
+          const repaid = prepayLoans(active, results, fin.windfallAmount, wfMonth, fin.windfallTarget, WINDFALL);
+          windfall.attempts = repaid.attempts;
+          windfall.fees = repaid.fees;
+          windfall.used = fin.windfallAmount - repaid.remaining;
+          windfall.unused = repaid.remaining;
           windfall.interestSaved = interestBefore - interestInHorizon();
         }
+      }
+      // Municipal grant as special repayment (F40.3): paid out in its month, the loans in order of the highest interest rate
+      if (municipalPrepay && municipal) {
+        const repaid = prepayLoans(active, results, municipalPrepay.amount, municipalPrepay.month, 'auto', MUNICIPAL);
+        municipal.attempts = repaid.attempts;
+        municipal.unused = repaid.remaining;
       }
       for (const l of active) addLoan(l.name, l.spec, results.get(l)!);
     };
@@ -459,6 +512,31 @@ export function simulate(inp: Inputs, kind: ScenarioKind, installOverride?: numb
         );
       }
 
+      // Municipal grant (kommunale Förderung, F40): income (Einnahme) in its month like the subsidy (negative = income); the loans follow below
+      if (fin.municipalGrant > 0) {
+        const prepay = fin.municipalGrantUse === 'prepay';
+        const payout = prepay ? install + Math.max(0, Math.round(fin.municipalGrantDelayMonths)) : install;
+        const afterPeriod = payout >= end;
+        municipal = {
+          amount: fin.municipalGrant,
+          // Any value other than 'prepay' counts as reduction, the same fallback as the validation (F40.9)
+          use: prepay ? 'prepay' : 'reduce',
+          month: payout,
+          reductions: [],
+          attempts: [],
+          unused: fin.municipalGrant,
+          afterPeriod,
+        };
+        if (afterPeriod) {
+          rows[H - 1].subsidy -= fin.municipalGrant;
+          warnings.push(
+            `Kommunale Förderung wird erst ${formatMonthDe(payout)} ausgezahlt – als Forderung am Ende des Betrachtungszeitraums eingerechnet.`,
+          );
+        } else {
+          rows[payout - start].subsidy -= fin.municipalGrant;
+        }
+      }
+
       const equity = Math.min(Math.max(0, fin.kfwEquity), total);
       const need = total - equity;
       const variant = kfwLoanVariant(
@@ -484,8 +562,7 @@ export function simulate(inp: Inputs, kind: ScenarioKind, installOverride?: numb
       // The subsidy (Zuschuss) repays the KfW loan; without one the bank loan of this path (F12.8)
       const subsidyExtra =
         fin.subsidyAsSpecialRepayment && subsidyMonth < end ? [{ month: subsidyMonth, amount: kfwRes.subsidy, label: SUBSIDY }] : [];
-      const toKfw = kfwLoan > 0;
-      runLoans([
+      const planned: { name: string; spec: LoanSpec }[] = [
         {
           name: `KfW-Kredit ${variant}`,
           spec: {
@@ -497,14 +574,23 @@ export function simulate(inp: Inputs, kind: ScenarioKind, installOverride?: numb
             fixMonths: Math.round(fin.kfwFixYears * 12),
             followUpRate: fin.followUpRate,
             rules: kfwRules(inp),
-            extraRepayments: toKfw ? subsidyExtra : [],
+            extraRepayments: [],
           },
         },
-        {
-          name: 'Bankkredit',
-          spec: { ...bankSpec(bankLoan, install, inp), extraRepayments: toKfw || kfwRes.subsidy <= 0 ? [] : subsidyExtra },
-        },
-      ]);
+        { name: 'Bankkredit', spec: { ...bankSpec(bankLoan, install, inp), extraRepayments: [] } },
+      ];
+      if (municipal?.use === 'reduce') {
+        const cut = reduceLoans(planned, municipal.amount, install);
+        municipal.reductions = cut.reductions;
+        municipal.unused = cut.excess;
+        // The free special repayment allowance (F12.9) is a share of the loan amount: it follows the reduced bank loan
+        planned[1].spec.rules = bankRules(inp, planned[1].spec.principal);
+      }
+      const toKfw = planned[0].spec.principal > 0;
+      planned[0].spec.extraRepayments = toKfw ? subsidyExtra : [];
+      planned[1].spec.extraRepayments = toKfw || kfwRes.subsidy <= 0 ? [] : subsidyExtra;
+      runLoans(planned, municipal?.use === 'prepay' && !municipal.afterPeriod ? { month: municipal.month, amount: municipal.amount } : undefined);
+      // Rejected or partial municipal special repayments are reported as events (events.ts), not as warnings, to avoid a duplicate
     } else {
       const ageAtCompletion = install / 12 - inp.building.constructionYear;
       taxRes = taxBonus(
@@ -592,6 +678,7 @@ export function simulate(inp: Inputs, kind: ScenarioKind, installOverride?: numb
     boilerPurchases,
     hpReplacements,
     windfall,
+    municipal,
     invest,
     subsidyMonth: subsidyMonthOut,
     taxRefunds,

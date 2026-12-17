@@ -10,7 +10,7 @@
   - Effizienzbonus existiert nicht mehr (nicht modelliert).
   *(Test: funding)*
 - F5.2 **§ 35c EStG**: 20 % der Kosten (max. 200.000 € Kosten, max. 40.000 € Steuerermäßigung), verteilt 7 % / 7 % / 6 % auf Abschlussjahr und zwei Folgejahre; Erstattung jeweils im Folgejahr (Monat wählbar, Default Juni). Nur selbstgenutzt, Gebäude ≥ 10 Jahre, Abschluss bis 31.12.2029 (editierbar). Optional begrenzt durch die jährliche Einkommensteuerschuld (keine Erstattung darüber hinaus, kein Vor-/Rücktrag). *(Test: tax)*
-- F5.3 KfW-Zuschuss und Steuerbonus werden **nicht** kombiniert; beide Wege werden als eigenständige Szenarien gerechnet (E4). *(Test: simulation)*
+- F5.3 KfW-Zuschuss und Steuerbonus werden **nicht** kombiniert; beide Wege werden als eigenständige Szenarien gerechnet (E4). Eine kommunale Förderung (F40) wirkt nur auf den KfW-Weg; der Steuer-Weg bleibt ohne sie (F40.5, A14). *(Test: simulation)*
 - F5.4 Zu versteuerndes Haushaltseinkommen als Auswahl von sechs Einkommensbereichen (Feld `building.incomeRange`, Code; Zuordnung und Rechenwerte in `src/core/income-range.ts`). Die Zahleneingabe entfällt. Jeder Bereich hat einen festen Code, eine Bezeichnung im Wortlaut der Richtlinie (Nr. 8.4.5, z. B. „Über 30 000 Euro bis 40 000 Euro“) und einen Rechenwert, die Obergrenze des Bereichs; für „über 90.000 €“ gilt 100.000 €. Grenzen sind einschließlich, Durchschnitte mit 50 Cent sind abgedeckt (z. B. 30.000,50 € → „über 30.000 bis 40.000 €“). Die Bereiche:
   - `0-30000`, „bis 30.000 €“, Rechenwert 30.000 €
   - `30001-40000`, „über 30.000 bis 40.000 €“, Rechenwert 40.000 €
