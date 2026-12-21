@@ -2,7 +2,7 @@
 
 Der Wärmepumpen-Investitionsrechner enthält im ausgelieferten Build die folgenden Bibliotheken und Schriften. Sie stehen unter ihren eigenen Lizenzen (nicht unter der PolyForm-Noncommercial-Lizenz des Rechners); die Lizenztexte folgen unverändert.
 
-## @fontsource-variable/inter 5.3.1
+## @fontsource-variable/inter 5.3.2
 
 Lizenz: OFL-1.1 · https://github.com/fontsource/font-files
 
@@ -218,7 +218,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## fflate 0.8.3
+## fflate 0.8.4
 
 Lizenz: MIT · https://github.com/101arrowz/fflate
 
@@ -246,7 +246,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## marked 18.4.0
+## marked 18.4.1
 
 Lizenz: MIT · https://github.com/markedjs/marked
 
